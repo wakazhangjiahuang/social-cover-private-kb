@@ -71,9 +71,11 @@
   function prompt(state,lib) {
     const route=lib.content.routes[state.mode];
     const [width,height]=RATIOS[state.ratio];
+    const recipe=lib.content.recipes.find(card=>card.id===state.recipeId);
     const lines=[
       "任务｜仅优化该封面的主副标题与布局，先核查标题承诺，再输出单张封面。",
       "平台与入口："+route.name+" / "+state.surface,
+      recipe?"选用的表达入口："+recipe.name+"｜"+recipe.promise+"｜参考 "+recipe.refs.join("、"):"",
       "目标受众："+(state.audience||"待补"),"客户决定："+(state.decision||"待补"),
       "主标题："+(state.main||"待补")+(state.lockMain?"（逐字锁定）":""),
       "副标题："+(state.sub||"留空")+(state.lockSub?"（逐字锁定）":""),
@@ -88,8 +90,11 @@
   }
   function packet(state,lib,packetId) {
     const draft=normalize(state,lib);
+    const recipe=lib.content.recipes.find(item=>item.id===draft.recipeId);
+    const asset=lib.assets.find(item=>item.id===draft.assetId);
+    const references=[...new Set([...(recipe?.refs||[]),...(asset?.id===lib.content.demo.id?lib.content.demo.refs:[])])];
     return {format:FORMAT,direction:"workbench-request",id:packetId,version:lib.content.version,
-      draft,assetRefs:[draft.assetId,draft.recipeId].filter(Boolean),prompt:prompt(draft,lib)};
+      draft,knowledgeRefs:lib.content.sources.filter(entry=>references.includes(entry.id)),assetSource:asset?.source||null,assetRefs:[draft.assetId,draft.recipeId].filter(Boolean),prompt:prompt(draft,lib)};
   }
   function parse(value,lib) {
     if(!value||value.format!==FORMAT||!["workbench-request","skill-result"].includes(value.direction)

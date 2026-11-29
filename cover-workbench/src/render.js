@@ -57,8 +57,8 @@
     const y=state.position==="center"&&!state.image?h*.27:margin+(leftMode?h*.145:h*.065);
     const align=textLeft?"left":"center";
     const unit=Math.min(w,h);
-    const mainSize=unit*(state.image?.045:.094);
-    const subSize=unit*(state.image?.031:.043);
+    const mainSize=Math.round(w*(state.image?.083:.099));
+    const subSize=Math.round(w*(state.image?.047:.050));
     const titleWidth=side?usableW*.50:leftMode?usableW*.78:usableW;
     let cursor=y;
     c.textBaseline="top";
@@ -86,7 +86,8 @@
       c.fillRect(margin,h-margin,w-margin*2,unit*.006);
       c.globalAlpha=1;
     }
-    return {overflow:cursor>h-margin||missingImage,width:w,height:h};
+    return {overflow:cursor>h-margin||missingImage,width:w,height:h,
+      thumbTitle:Math.round(mainSize*180/w),thumbSubtitle:Math.round(subSize*180/w)};
   }
   root.CoverRenderer={draw,imageOf};
 })(globalThis);

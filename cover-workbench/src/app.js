@@ -69,6 +69,8 @@ function scheduleDraw(){
     actual.width=offscreen.width;actual.height=offscreen.height;
     actual.getContext("2d").drawImage(offscreen,0,0);
     lastDraw=result;
+    $("canvas").dataset.thumbTitle=String(result.thumbTitle);
+    $("canvas").dataset.thumbSubtitle=String(result.thumbSubtitle);
     $("canvasStatus").textContent=result.width+" × "+result.height+" · "+(result.overflow?"内容超出，请调整":"本地排版预览");
     $("savePNG").disabled=result.overflow||!state.main.trim();
   }).catch(error=>{

@@ -84,6 +84,7 @@ def prepare(packet,work):
     write(work/"bound-request.json",{"request":packet["id"],"sha256":sha(json.dumps(packet,sort_keys=True,ensure_ascii=False).encode())})
     instructions=[
         packet["prompt"],"",
+        *["定向参考 "+item["id"]+" · "+item["rule"] for item in packet.get("knowledgeRefs",[])],
         "请沿用当前意图、展示入口、原件和 V5.1／本平台文本合同。保持锁定字段逐字不变。",
         "从对应证据找发布可兑现的看点，比较适用的实质不同切入点。发布标题、正文不进入封面文案。",
         "产出仅包含本次授权的主副标题、可选补充文案或 CTA。根据本版本执行相应独立审读。",
@@ -127,7 +128,7 @@ def finish(packet,work,skill,patch_path,review_path,output):
     result_draft["receipt"]={"type":"native-editorial-check","status":receipt["status"],
                              "version":version[1],"sha256":sha(run.stdout.encode())}
     write(output,{"format":FORMAT,"direction":"skill-result","version":packet["version"],"id":packet["id"],
-                  "assetRefs":packet["assetRefs"],"draft":result_draft})
+                  "assetRefs":packet["assetRefs"],"assetSource":packet.get("assetSource"),"knowledgeRefs":packet.get("knowledgeRefs",[]),"draft":result_draft})
     print(json.dumps({"output":str(output),"review":receipt["status"],"skill":version[1]}))
 
 
