@@ -82,8 +82,10 @@ def prepare(packet,work):
     }
     write(work/"task-input.json",task)
     write(work/"bound-request.json",{"request":packet["id"],"sha256":sha(json.dumps(packet,sort_keys=True,ensure_ascii=False).encode())})
+    context_lines=packet["prompt"].splitlines()[1:]
+    context_lines=[line.replace("输出：","当前画布规格：",1) if line.startswith("输出：") else line for line in context_lines]
     instructions=[
-        packet["prompt"],"",
+        "本次阶段为封面文案审读，交付修订文本与审读记录。","",*context_lines,"",
         *["定向参考 "+item["id"]+" · "+item["rule"] for item in packet.get("knowledgeRefs",[])],
         "请沿用当前意图、展示入口、原件和 V5.1／本平台文本合同。保持锁定字段逐字不变。",
         "从对应证据找发布可兑现的看点，比较适用的实质不同切入点。发布标题、正文不进入封面文案。",
