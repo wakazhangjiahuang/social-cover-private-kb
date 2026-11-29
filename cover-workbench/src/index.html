@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>自媒体封面工作台</title><link rel="stylesheet" href="./styles.css">
+<script defer src="./catalog.js"></script><script defer src="./logic.js"></script><script defer src="./render.js"></script><script defer src="./app.js"></script></head>
+<body>
+<header class="mast"><a class="brand" href="#edit"><span class="mark" aria-hidden="true">▧</span> 自媒体封面工作台</a>
+<nav aria-label="工作台导航"><a href="#edit" data-nav="edit">封面编辑</a><a href="#library" data-nav="library">资产库</a><a href="#methods" data-nav="methods">标题方法</a></nav>
+<div class="header-actions"><button id="importButton">导入交接</button><a class="quiet" href="./START.html">旧版图集</a></div></header>
+<main>
+<section id="edit">
+ <div class="hero"><div><h1>把点开的理由写进封面</h1><p>选定用户正在做的决定。用副标题补足价值，再在手机缩略图检查它能否被读懂。</p></div><button id="loadDemo">载入自主上新样例</button></div>
+ <div class="workspace">
+  <article class="card compose">
+   <div class="pane-header"><h2>封面与标题</h2><span id="assetLabel" class="pill">原创排版</span></div>
+   <div class="pair"><label>平台<select id="mode"></select></label><label>展示入口<select id="surface"></select></label></div>
+   <p id="routeHint" class="compact"></p>
+   <label>目标受众<input id="audience" maxlength="150" placeholder="谁正在做这件事？"></label>
+   <label>客户当前决定<input id="decision" maxlength="230" placeholder="他现在要决定什么？"></label>
+   <label>封面主标题<textarea id="main" rows="2" maxlength="120"></textarea></label>
+   <div class="line"><label class="check"><input id="lockMain" type="checkbox">锁定主标题</label><span id="mainCount"></span></div>
+   <label>封面副标题<textarea id="sub" rows="2" maxlength="150"></textarea></label>
+   <div class="line"><label class="check"><input id="lockSub" type="checkbox">锁定副标题</label><span id="subCount"></span></div>
+   <details><summary>补充文案、CTA 与发布标题</summary>
+    <label>补充文案<input id="extra" maxlength="120"></label><label>封面 CTA<input id="cta" maxlength="45"></label>
+    <label>发布标题<input id="publishTitle" maxlength="160"></label><label>超长保留理由<input id="budgetException" maxlength="180"></label>
+   </details>
+  </article>
+  <article class="card preview">
+   <div class="pane-header"><div><h2>实时封面</h2><small id="canvasStatus">本地排版草稿</small></div><button id="phoneView" aria-pressed="false">180 px 缩略图</button></div>
+   <div class="stage"><canvas id="canvas" aria-label="当前封面画布"></canvas></div>
+   <div class="visual-edit">
+    <div class="pair"><label>画幅<select id="ratio"></select></label><label>标题位置<select id="position"><option value="top">上方</option><option value="left">左侧</option><option value="center">居中</option></select></label></div>
+    <div class="colors"><label>底色<input type="color" id="bg"></label><label>文字<input type="color" id="fg"></label><label>强调<input type="color" id="accent"></label></div>
+    <div class="actions"><button id="pickImage">选用原图</button><button id="clearImage" hidden>移除原图</button><label id="fitField" hidden><span>原图适配</span><select id="fit"><option value="contain">完整显示</option><option value="cover">填满裁切</option></select></label></div>
+    <p id="imageName" class="compact"></p>
+   </div>
+  </article>
+  <article class="card evidence">
+   <div class="pane-header"><h2>证据与兑现</h2><span class="pill">编辑检查</span></div>
+   <label>证据状态<select id="proof"><option value="draft">原稿／待演示</option><option value="provided">用户提供／待核</option><option value="observed">可观察演示或原件</option><option value="comparison">可复算对照</option></select></label>
+   <label>材料来源<input id="reference" maxlength="280" placeholder="文件名、页码、时间码或链接"></label>
+   <label>兑现位置<input id="bodyLocation" maxlength="190" placeholder="首帧、早段或正文段落"></label>
+   <label>正文能给出的内容<textarea id="body" rows="4" maxlength="6000" placeholder="保留实际能交付的判断、过程或证据。"></textarea></label>
+   <ul id="checks" class="issues"></ul>
+   <div id="receipt"></div>
+   <div class="actions export"><button class="primary" id="savePNG">导出 PNG</button><button id="copyPrompt">复制指令</button><button id="savePacket">导出 Skill 交接</button></div>
+   <p id="actionStatus" class="compact" role="status"></p>
+  </article>
+ </div>
+ <section class="card angles"><h2>比较三个切入点</h2><p>补齐模板变量再试排。选用候选会采用它的标题，已锁定文字逐字保留。</p>
+  <details id="angleDetails"><summary>编辑切入点变量</summary>
+   <div class="vars">
+    <label>任务短名<input id="subject" maxlength="35"></label><label>真实卡点<input id="friction" maxlength="100"></label><label>能交付的方法<input id="method" maxlength="95"></label>
+    <label>待比较的选项<input id="choice" maxlength="50"></label><label>共同判断口径<input id="criterion" maxlength="85"></label><label>可见的证据或差异<input id="observable" maxlength="75"></label>
+   </div>
+  </details>
+  <div id="angleCards" class="angle-grid"></div>
+ </section>
+</section>
+<section id="library" hidden>
+ <div class="hero"><div><h1>封面资产库</h1><p>按资料类型、原用途与结构查找。参考图可以放大查看，也可回到编辑器使用该资料。</p></div></div>
+ <article id="assetDetail" class="card" hidden></article>
+ <div class="card filter"><label>关键词<input type="search" id="query" placeholder="名称、ID、结构或关键词"></label><label>资料类型<select id="kind"><option value="">全部类型</option><option value="layout">排版原图</option><option value="style">风格原图</option><option value="case">脚本对照</option></select></label>
+ <label>原平台<select id="sourceMode"></select></label><label>结构编号<select id="structure"></select></label></div>
+ <p id="libraryCount" class="compact" role="status"></p><div id="gallery" class="gallery"></div>
+</section>
+<section id="methods" hidden>
+ <div class="hero"><div><h1>封面标题方法</h1><p>从知演知识库选取与封面直接相关的部分。每张卡都说明页面实际采用了哪条原则。</p></div></div>
+ <div class="angle-grid" id="methodCards"></div>
+</section>
+</main>
+<input type="file" id="importFile" accept=".json,.html,.htm,application/json,text/html" hidden>
+<input type="file" id="imageFile" accept="image/png,image/jpeg,image/webp" hidden>
+<dialog id="dialog"><div class="dialog-top"><h2 id="dialogTitle"></h2><form method="dialog"><button>关闭</button></form></div><div id="dialogBody"></div></dialog>
+<footer><a href="./workbench/START.html">V5 离线工作台原件</a><a href="https://github.com/wakazhangjiahuang/social-cover-private-kb/tree/main/cover-workbench">源码及维护</a></footer>
+</body></html>

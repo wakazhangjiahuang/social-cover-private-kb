@@ -1,5 +1,8 @@
 # 自媒体封面资产库 · 基础资产 v1.4.0 / 当前执行层 V2.0
 
+[打开自媒体封面工作台](https://wakazhangjiahuang.github.io/social-cover-private-kb/) · [维护说明](cover-workbench/README.md) · [Skill 交接](cover-workbench/bridge/README.md)
+
+
 > 当前 Skill 执行入口：`config/knowledge-locator-v2.0.json`。它固定引用基础资产快照与 V2.0 增量 Overlay；平台模式为 A–H。根目录 `manifest.json` 和 `config/knowledge-locator.json` 仅代表保留的基础快照，不应单独视为完整的当前平台路由。
 
 
