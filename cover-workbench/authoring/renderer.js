@@ -37,7 +37,7 @@ function paint(c,recipe,{small=false,guides=false,selected=""}={}){
   if(c.width!==w||c.height!==h){c.width=w;c.height=h;}
   const ctx=c.getContext("2d");
   ctx.clearRect(0,0,w,h);
-  const palette=recipe.palette, layer=recipe.layers.graphic;
+  const palette=recipe.palette;
   ctx.fillStyle=palette.base;ctx.fillRect(0,0,w,h);
   ctx.fillStyle=palette.accent;
   if(!recipe.fullBleed&&recipe.kind==="arch"){rounded(ctx,w*.11,h*.445,w*.78,h*.69,w*.38);}
@@ -57,15 +57,13 @@ function paint(c,recipe,{small=false,guides=false,selected=""}={}){
   ctx.stroke();
   ctx.restore();
   }
-  const img=getImage(layer.asset.image);
-  let graphic=null;
-  if(img.complete&&img.naturalWidth){
-    const scale=recipe.fullBleed?Math.max(w/img.naturalWidth,h/img.naturalHeight):w/img.naturalWidth;
-    const imgWidth=scale*img.naturalWidth*layer.width/100,imgHeight=scale*img.naturalHeight*layer.width/100;
-    const x=w*layer.x/100+(recipe.fullBleed?(w-imgWidth)/2:0);
-    const y=h*layer.y/100+(recipe.fullBleed?(h-imgHeight)/2:0);
-    ctx.drawImage(img,x,y,imgWidth,imgHeight);
-    graphic={left:x,top:y,right:x+imgWidth,bottom:y+imgHeight};
+  const pictureBounds={};
+  for(const [id,picture] of pictureLayers(recipe)){
+    const bounds=pictureBox(picture,w,h,id==="graphic"&&recipe.fullBleed);
+    if(!bounds)continue;
+    const {img,left,top,right,bottom}=bounds;
+    ctx.drawImage(img,left,top,right-left,bottom-top);
+    pictureBounds[id]={left,top,right,bottom};
   }
   if(recipe.fullBleed){
     const split=recipe.kind==="split", bottom=recipe.kind==="bottom", reach=split?w*.70:h*.57;
@@ -78,7 +76,7 @@ function paint(c,recipe,{small=false,guides=false,selected=""}={}){
   const box={
     main:paintText(ctx,recipe.layers.main,w,h,700),
     sub:paintText(ctx,recipe.layers.sub,w,h,400),
-    graphic
+    ...pictureBounds
   };
   if(guides){
     ctx.strokeStyle=recipe.kind==="round"?"#fff":"#28684d";ctx.lineWidth=w*.002;
@@ -104,12 +102,14 @@ function renderC(){
   if(!current)return;
   $("editor-origin").textContent=resultLabel(current);
   $("cover-version").textContent=current.resultId+" · v"+current.coverNo;
-  $("inspector-title").textContent=layers[state.layer];
+  $("inspector-title").textContent=layers[state.layer]||"画面素材";
+  renderEditorMaterials();
+  $("download-layer").textContent=isMedia(state.layer)?"下载当前素材":"下载主素材";
   const approval=current.approval;
   $("locked-c").textContent=approval.title+(approval.subtitle?"\n"+approval.subtitle:"");
   $("locked-c").title=approval.rev?"标题策划 · 文案 v"+approval.rev:"B 页独立文案";
   writeSpec("c",current.ratio);
-  for(const button of all("#layers button"))button.setAttribute("aria-pressed",String(button.dataset.layer===state.layer));
+  for(const button of all("#layers button"))button.setAttribute("aria-pressed",String(button.dataset.layer===state.layer||(button.dataset.layer==="graphic"&&isMedia(state.layer))));
   renderInspector();paintC();
 }
 let repairedPosition=null;
@@ -146,7 +146,7 @@ function fieldFor(label,input,out){
 }
 function renderInspector(){
   const id=state.layer;
-  const target=id==="palette"?state.cover.palette:state.cover.layers[id];
+  const target=id==="palette"?state.cover.palette:layerById(state.cover,id);
   const frame=$("inspector");frame.replaceChildren();
   let transaction=null;
   function control(key,label,type,min,max,step){
@@ -177,15 +177,15 @@ function renderInspector(){
     control("accent","装饰颜色","color");
     return;
   }
-  if(id==="graphic")frame.append(make("p",target.asset.name+" · "+target.asset.source,"help"));
+  if(isMedia(id))frame.append(make("p",target.asset.name+" · "+target.asset.source,"help"));
   if(id==="main"||id==="sub"){
     control("text",layers[id]+"文案","textarea");
     control("color","文字颜色","color");
     control("size","字号 · 占画布宽度","range",1.5,18,.1);
   }
-  control("x","左右位置 X","range",id==="graphic"?-75:0,95,.5);
-  control("y","上下位置 Y","range",id==="graphic"?-75:0,95,.5);
-  control("width",id==="graphic"?"图片缩放":"文字框宽度","range",12,id==="graphic"?180:100,.5);
+  control("x","左右位置 X","range",isMedia(id)?-75:0,95,.5);
+  control("y","上下位置 Y","range",isMedia(id)?-75:0,95,.5);
+  control("width",isMedia(id)?"图片缩放":"文字框宽度","range",12,isMedia(id)?180:100,.5);
   frame.append(make("p","也可在画布上拖动当前选中图层。","help"));
 }
 let drag=null;
@@ -193,7 +193,7 @@ const editCanvas=$("canvas-c");
 editCanvas.addEventListener("pointerdown", event=>{
   if(state.layer==="palette"||event.button!==0||!event.isPrimary)return;
   const rect=editCanvas.getBoundingClientRect();
-  const layer=state.cover.layers[state.layer];
+  const layer=layerById(state.cover,state.layer);
   const boxes=paint(editCanvas,state.cover,{guides:state.boundaries.c,selected:state.layer});
   const box=boxes[state.layer];
   const x=(event.clientX-rect.left)*editCanvas.width/rect.width;
@@ -208,8 +208,8 @@ editCanvas.addEventListener("pointermove",event=>{
   const dx=event.clientX-drag.startX,dy=event.clientY-drag.startY;
   if(!drag.changed&&Math.abs(dx)+Math.abs(dy)<2)return;
   if(!drag.changed){remember();drag.changed=true;}
-  drag.layer.x=clamp(Math.round(2*(drag.x+100*dx/drag.width))/2,state.layer==="graphic"?-75:0,95);
-  drag.layer.y=clamp(Math.round(2*(drag.y+100*dy/drag.height))/2,state.layer==="graphic"?-75:0,95);
+  drag.layer.x=clamp(Math.round(2*(drag.x+100*dx/drag.width))/2,isMedia(state.layer)?-75:0,95);
+  drag.layer.y=clamp(Math.round(2*(drag.y+100*dy/drag.height))/2,isMedia(state.layer)?-75:0,95);
   for (const key of ["x","y"]){
     const input=$("edit-"+key);
     input.value=drag.layer[key];
@@ -229,9 +229,8 @@ function download(blob, name){
 }
 function recipePayload(full){
   const current=copy(state.cover);
-  const asset=current.layers.graphic.asset;
   const [width,height]=sizes[current.ratio];
-  if(!full)asset.image="（完整导出含图片字节）";
+  if(!full)for(const [,picture] of pictureLayers(current))picture.asset.image="（完整导出含图片字节）";
   delete current.transient;
   return {...current,output:{width,height,format:"PNG"},positions:"percent",assetId:current.approval.meta.subject===sample.subject?embedded.demo.id:"custom-cover"};
 }

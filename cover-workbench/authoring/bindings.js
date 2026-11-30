@@ -36,21 +36,10 @@ $("candidate-list").addEventListener("click",event=>{
 $("draft-main").addEventListener("input",refreshA);
 $("draft-sub").addEventListener("input",refreshA);
 $("confirm-copy").addEventListener("click",confirm);
-$("style-search").addEventListener("input",renderStyleLibrary);
-$("style-filter").addEventListener("change",event=>{state.filter=event.target.value;renderStyleLibrary();});
-$("style-library").addEventListener("click",event=>{
-  const button=event.target.closest("button");if(!button)return;
-  if(button.dataset.style)selectStyle(button.dataset.style);
-  if(button.dataset.detail)openStyle(button.dataset.detail);
-});
-$("style-detail-select").addEventListener("click",()=>selectStyle(currentStyle));
-$("style-dialog").addEventListener("close",()=>$("style-detail-image").removeAttribute("src"));
-$("ratio").addEventListener("change",event=>{state.ratio=event.target.value;});
-for(const id of ["upload-b","upload-replace"]){
-  $(id).addEventListener("change",event=>{setOriginal(event.target.files[0]);event.target.value="";});
-}
-bindDrop($("source-drop"),files=>setOriginal(files[0]));
-$("clear-source").addEventListener("click",()=>{sourceRequest++;state.asset=null;renderB();});
+bindLibrary();
+bindMaterials();
+$("ratio").addEventListener("change",event=>{state.ratio=event.target.value;renderMaterials();});
+$("generation-count").addEventListener("input",updateBControls);
 $("zoom-source").addEventListener("click",()=>zoom());
 $("zoom-edit").addEventListener("click",()=>{$("zoom-dialog").close();openCover(state.zoomId);});
 $("load-cover-example").addEventListener("click",addSample);
@@ -87,26 +76,12 @@ $("fix-overlap").addEventListener("click",()=>{
 $("show-recipe").addEventListener("click",showRecipe);
 $("download-recipe").addEventListener("click",()=>download(json(recipePayload(true)),state.cover.resultId+"-v"+state.cover.coverNo+".json"));
 $("export-png").addEventListener("click",savePng);
-$("show-image-edit").addEventListener("click",()=>{
-  $("apply-image-edit").disabled=!state.api.configured;
-  $("image-api-note").textContent=state.api.configured?"将这张无字画面与修改要求提交生图服务。":"可下载无字画面和编辑指令，也可回填已修改的图片。";
-  $("image-dialog").showModal();
+bindImageEditing();
+$("editor-media").addEventListener("click",event=>{
+  const id=event.target.closest("[data-media-layer]")?.dataset.mediaLayer;
+  if(id){state.layer=id;renderC();}
 });
-$("apply-image-edit").addEventListener("click",applyGPT);
-$("download-image-source").addEventListener("click",()=>{
-  const src=state.cover.layers.graphic.asset.image;
-  download(src,state.cover.resultId+"-subject."+mimeExtension(src));
-});
-$("download-image-request").addEventListener("click",()=>{
-  const text=$("image-instruction").value.trim(),current=state.cover;
-  if(!text){$("image-instruction").focus();return;}
-  download(json({version:"cover-image-edit-preview/2",resultId:current.resultId,versionNumber:current.coverNo,
-    image:current.resultId+"-subject."+mimeExtension(current.layers.graphic.asset.image),
-    prompt:text+"\n保持画面比例，保留未指定的部分，输出不带文字、水印或标识的图片。"}),current.resultId+"-image-edit.json");
-});
-$("upload-c").addEventListener("change",manualReturn);
-for(const style of [...configs,...legacyStyles])$("c-style").append(new Option(style.name,style.id));
-for(const tag of [...new Set(configs.flatMap(style=>style.tags))].sort((a,b)=>a.localeCompare(b,"zh")))$("style-filter").append(new Option(tag,tag));
+for(const style of [...configs,...legacyStyles])addStyleFilter(style);
 initBrief();prepareBrief();state.restore=restoreResults();
 show(location.hash==="#editor"?"c":"a",false);
 document.fonts.ready.then(()=>{

@@ -45,9 +45,9 @@ async function restoreResults(){
       request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error);
     });
     const seen=new Set(state.results.map(item=>item.resultId));
-    const records=entries.filter(item=>!seen.has(item.resultId)&&styleFor(item.style)&&item.version==="cover-preview/2");
+    const records=entries.filter(item=>!seen.has(item.resultId)&&(styleFor(item.style)||item.styleName)&&item.version==="cover-preview/2");
     if(!records.length)return;
-    const readiness=await Promise.allSettled(records.map(async item=>getImage(item.layers.graphic.asset.image).decode()));
+    const readiness=await Promise.allSettled(records.map(item=>Promise.all(pictureLayers(item).map(([,layer])=>getImage(layer.asset.image).decode()))));
     const drawable=records.filter((item,index)=>readiness[index].status==="fulfilled");
     const currentIds=new Set(state.results.map(item=>item.resultId));
     state.results.push(...drawable.filter(item=>!currentIds.has(item.resultId)));

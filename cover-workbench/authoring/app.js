@@ -1,5 +1,5 @@
 const layers={main:"主标题",sub:"副标题",graphic:"画面图片",palette:"背景与点缀"};
-const styleFor=id=>configs.find(style=>style.id===id)||legacyStyles.find(style=>style.id===id);
+const styleFor=id=>configs.find(style=>style.id===id)||findCustom(id)||legacyStyles.find(style=>style.id===id);
 const defaultStyles=["professional-clean","multi-layer-layout"];
 const state={
   tab:"a",proposals:[],confirmed:null,rev:0,stale:false,selected:0,ratio:"3:4",cover:null,
@@ -38,29 +38,22 @@ function manualBasis(){
   const approved=state.basis;
   const aligned=approved&&title===approved.title&&subtitle===approved.subtitle&&platform===approved.meta.platform;
   const context=approved?.meta?.platform===platform?approved.meta:null;
-  const meta={platform,subject:context?.subject||"",proof:context?.proof||"none",evidenceRefs:context?.evidenceRefs||[],accountSnapshot:context?.accountSnapshot||null};
+  const meta={...context,platform,subject:context?.subject||"",proof:context?.proof||"none",evidenceRefs:context?.evidenceRefs||[],accountSnapshot:context?.accountSnapshot||null};
   return aligned?copy(approved):{title,subtitle,meta,source:"封面页录入",rev:null};
 }
 function updateBControls(){
-  const basis=manualBasis(),size=state.styles.size,online=state.api.configured;
+  const basis=manualBasis(),size=generationCount(),online=state.api.configured;
   $("approved-badge").textContent=basis.rev?"文案 v"+basis.rev:"独立创作";
   $("use-approved").hidden=!state.confirmed;
-  $("generate-cover").disabled=state.busy;
+  $("generate-cover").disabled=state.busy||workspaceMaterials.loading;
   $("local-cover").disabled=state.busy;
   $("local-cover").hidden=!online;
   $("generate-cover").textContent=state.busy?"正在生成…":(online?"用 GPT 生成":"生成排版草稿")+(size?" · "+size+" 张":"");
-  $("style-count").textContent="已选 "+size;
+  $("style-count").textContent="已选 "+state.styles.size;
   $("visual-notes").disabled=!online;
   $("api-hint").textContent=state.api.mode==="mismatch"?"服务端风格库与界面不同步，目前可生成本地排版。":online?"GPT 接收原图、比例和画面要求。标题与副标题由工作台叠加。":"本地排版使用原图、风格配色和构图，支持精修和导出。配置服务后可用 GPT 生成新画面。";
 }
 let currentStyle;
-function selectStyle(id){
-  if(state.styles.has(id)){state.styles.delete(id);}
-  else state.styles.add(id);
-  for(const option of all("[data-style]",$("style-library")))option.setAttribute("aria-pressed",String(state.styles.has(option.dataset.style)));
-  if(currentStyle)$("style-detail-select").textContent=state.styles.has(currentStyle)?"取消选用":"选用风格";
-  updateBControls();
-}
 function openStyle(id){
   const style=styleFor(id);
   currentStyle=id;
@@ -73,44 +66,21 @@ function openStyle(id){
   $("style-detail-select").textContent=state.styles.has(id)?"取消选用":"选用风格";
   $("style-dialog").showModal();
 }
-function renderStyleLibrary(){
-  const term=$("style-search").value.trim().toLowerCase();
-  const list=configs.filter(item=>(!state.filter||item.tags.includes(state.filter))&&[item.name,item.id,...item.tags].join(" ").toLowerCase().includes(term));
-  const node=$("style-library");node.replaceChildren();
-  $("catalog-meta").textContent=list.length+" / "+configs.length+" 款 · "+sourceCatalog.revision.slice(0,7);
-  for(const style of list){
-    const card=make("article","","style-entry"),button=make("button","","style-card");
-    button.type="button";button.dataset.style=style.id;
-    button.setAttribute("aria-pressed",String(state.styles.has(style.id)));
-    const thumb=make("img");thumb.alt="";thumb.loading="lazy";thumb.src=styleMedia[style.id].thumb;
-    button.append(thumb,make("strong",style.name),make("small",style.tags.slice(1,3).join(" / ")));
-    const detail=make("button","看原件","link-btn style-open");
-    detail.dataset.detail=style.id;detail.type="button";
-    detail.setAttribute("aria-label","查看"+style.name+"原件");
-    card.append(button,detail);node.append(card);
-  }
-  if(!list.length)node.append(make("p","没有匹配风格。","help"));
-}
 function renderB(){
-  const image=$("original-image");image.hidden=!state.asset;
-  $("source-empty").hidden=Boolean(state.asset);
-  $("zoom-source").hidden=$("clear-source").hidden=!state.asset;
-  if(state.asset)image.src=state.asset.image;else image.removeAttribute("src");
-  $("asset-name").textContent=state.asset?.name||"尚未上传";
-  $("image-dims").textContent=state.asset?.width?state.asset.width+" × "+state.asset.height:"";
   $("ratio").value=state.ratio;
-  renderStyleLibrary();updateBControls();drawBatch();
+  renderMaterials();showLibrary();updateBControls();drawBatch();
 }
-function makeRecipe(styleId,asset,ratio,basis,{sampleArt=false}={}){
+function makeRecipe(styleId,asset,ratio,basis,{sampleArt=false,placement}={}){
   const style=styleFor(styleId);
-  const [x,y,w,s]=style.main,[u,v,a,b]=style.sub;
+  const geometry=placement||style;
+  const [x,y,w,s]=geometry.main,[u,v,a,b]=geometry.sub;
   const [base,accent,title,small]=style.palette;
   const [outW,outH]=sizes[ratio], fontSize=s*(ratio==="9:16"?.88:1), fontsizePx=fontSize*outW/100;
   const ctx=document.createElement("canvas").getContext("2d");ctx.font=coverFont(700,fontsizePx);
   const lines=chunks(basis.title,ctx,w*outW/100).length;
   const subY=clamp(Math.max(Math.min(v,y+14),y+lines*fontsizePx*116/outH+2.5),0,95);
-  const [gx,gy,gw]=sampleArt?style.image:[0,0,100];
-  return {version:"cover-preview/2",style:styleId,kind:style.kind,ratio,approval:basis,styleSource:style.source?{presetSha256:style.presetSha256,revision:sourceCatalog.revision,path:style.presetPath}:null,fullBleed:!sampleArt,palette:{base,accent},layers:{
+  const [gx,gy,gw]=sampleArt?geometry.image:[0,0,100];
+  return {version:"cover-preview/2",style:styleId,kind:geometry.kind,ratio,approval:basis,styleName:style.name,styleSource:style.source?{presetSha256:style.presetSha256,revision:sourceCatalog.revision,path:style.presetPath}:null,fullBleed:!sampleArt,palette:{base,accent},layers:{
     main:{text:basis.title,x,y,width:w,size:fontSize,color:title},sub:{text:basis.subtitle,x:u,y:subY,width:a,size:b,color:small},
     graphic:{x:gx,y:gy,width:gw,asset}
   }};
@@ -173,7 +143,7 @@ async function addSample(){
   $("load-cover-example").disabled=true;
   try{
     const asset=await makeSampleResults();
-    if(!state.asset)state.asset=asset;
+    seedMaterial(asset);
     if(!$("b-main").value.trim()){
       $("b-main").value=embedded.demo.main;$("b-sub").value=embedded.demo.sub;$("b-platform").value="xiaohongshu";
     }
@@ -196,8 +166,8 @@ function drawBatch(){
   for(const item of state.results){
     const card=make("div","","result-item");
     const button=make("button");button.type="button";button.dataset.zoom=item.resultId;
-    button.setAttribute("aria-label","放大 "+item.resultId+" "+styleFor(item.style).name);
-    button.append(previewCanvas(item),make("b",item.resultId+" · "+styleFor(item.style).name),make("small",resultLabel(item)));
+    button.setAttribute("aria-label","放大 "+item.resultId+" "+(styleFor(item.style)?.name||item.styleName||item.style));
+    button.append(previewCanvas(item),make("b",item.resultId+" · "+(styleFor(item.style)?.name||item.styleName||item.style)),make("small",resultLabel(item)));
     card.append(button);grid.append(card);
   }
   for(const [id,row] of state.failed){
@@ -213,7 +183,7 @@ function drawCList(){
   if(!state.results.length)return;
   const platform=$("c-platform").value,style=$("c-style").value,status=$("c-status").value,term=$("c-search").value.trim().toLowerCase();
   const filtered=state.results.filter(r=>{
-    const query=(r.resultId+" "+r.layers.main.text+" "+styleFor(r.style).name).toLowerCase();
+    const query=(r.resultId+" "+r.layers.main.text+" "+(styleFor(r.style)?.name||r.styleName||r.style)).toLowerCase();
     const statusOk=!status||(status==="edited"?r.edited:r.kindSource===(status==="generated"?"gpt":status));
     return statusOk&&(!style||style===r.style)&&(!platform||platform===(r.approval.meta.platform||"none"))&&query.includes(term);
   });
@@ -236,24 +206,13 @@ function openCover(id){
 function zoom(id){
   const item=state.results.find(value=>value.resultId===id);
   state.zoomId=item?.resultId;
-  $("zoom-title").textContent=item?item.resultId+" · "+styleFor(item.style).name:"上传原图";
+  $("zoom-title").textContent=item?item.resultId+" · "+(styleFor(item.style)?.name||item.styleName||item.style):"上传原图";
   $("zoom-canvas").hidden=$("zoom-edit").hidden=!item;
   $("zoom-img").hidden=Boolean(item);
   if(item)paint($("zoom-canvas"),item);
   else if(state.asset)$("zoom-img").src=state.asset.image;
   else return;
   $("zoom-dialog").showModal();
-}
-const limitImage=12*1024*1024;
-let sourceRequest=0;
-async function setOriginal(file){
-  if(!file)return;
-  const ticket=++sourceRequest;
-  try{
-    if(file.size>limitImage)throw Error("原始图片需小于 12 MB。");
-    const asset=await readImage(file);
-    if(ticket===sourceRequest){state.asset=asset;if(state.tab==="b")renderB();}
-  }catch(error){if(ticket===sourceRequest)say(error.message);}
 }
 function bindDrop(element,handler){
   element.addEventListener("dragover",event=>{if(event.dataTransfer.types.includes("Files")){event.preventDefault();element.dataset.drag="true";}});

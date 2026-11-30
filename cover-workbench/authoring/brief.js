@@ -10,7 +10,7 @@ const route = {
 const stageRule={solution:"给可执行的比较条件。",ready:"给一步可以立即做的办法。"};
 const proof = {none:"未登记证据",draft:"流程稿 · 待验证",demo:"登记了可复现演示",case:"登记了可核案例",data:"登记了可核原始数据"};
 const brief = $("brief");
-const sample = {...embedded.demo, route:"xhs",awareness:""};
+const sample = {...embedded.demo, route:"xhs",awareness:"",product:"小店新品上架审核",goal:"save",marketing:"M03",format:"F-T02"};
 const briefState={files:[],fileNo:0,matched:[],taskId:"",accounts:readAccounts()};
 const flowStatus=()=>{
   state.stale=true;
@@ -30,6 +30,7 @@ function newId(prefix){
 }
 function initBrief(){
   for(const [id,item] of Object.entries(route))$("route").append(new Option(item[0],id));
+  initPlanning();
   renderAccountSelect();
 }
 const accountFor=id=>briefState.accounts.find(account=>account.id===id);
@@ -182,49 +183,25 @@ function eligibleSources(){
   return briefState.files.filter(f=>f.excerpt.trim()&&f.role!=="视觉参考");
 }
 function setProposals(){
-  const m=readBrief();
-  const sources=eligibleSources();
-  const evidence=sources.find(f=>f.role==="证据材料"&&f.pointer.trim());
+  const meta=metaSnapshot();
+  const evidence=eligibleSources().find(f=>f.role==="证据材料"&&f.pointer.trim());
+  const plan=planTitleCandidates(meta,evidence);
   state.stale=false;
-  const demo=m.subject===sample.subject&&m.friction===sample.friction;
-  const topic=m.subject.replace(/[。？！?]+$/u,"");
-  const method=m.method.replace(/[。？！?]+$/u,"");
-  const observation=m.observable.replace(/[。？！?]+$/u,"");
-  const question=/(?:怎么|如何|是否|哪个|哪一步|能不能|要不要|为什么|该不该|先做什么)/u.test(topic);
-  const search=m.route==="xhs"||m.route==="dySearch";
-  const share=m.platform==="wechat";
-  const friction=m.friction||topic;
-  const main=question?addQuestion(topic):addQuestion(topic+(search?"，先查哪一步":share?"，怎么判断":"，先解决什么"));
-  const sub=search||m.audience.length>26?method:"给"+m.audience+"："+method;
-  const compareTitle=question?addQuestion(topic):addQuestion(topic+"，先看什么条件");
-  const decision={id:"ZY-CVR-CHOICE",name:"给一个判断标准",main:demo?"资料不齐，要先做封面吗？":compareTitle,
-    sub:demo?"先看缺项是否影响产品表达":m.friction?"判断条件："+m.friction:method,
-    note:m.friction?"适合正在决定下一步的"+m.audience+"。正文请给出「"+m.friction+"」的判断条件。":"适合比较方案的人。建议补一个明确判断条件，便于确认副标题。"};
-  const problem={id:"ZY-CVR-FRICTION",name:"回应一个问题",main:demo&&m.route==="xhs"?"新品上架卡在哪？":main,sub,
-    note:"面向"+m.audience+"，从「"+friction+"」切入，正文给出「"+method+"」。"};
-  const action={id:"ZY-CVR-ACTION",name:"给一步做法",main:method.length<=32?method:(question?addQuestion(topic):"先试这一步："+topic),
-    sub:"适合"+m.audience,note:"适合已经准备行动的人。检查正文是否可以直接照做。"};
-  const result=m.awareness==="solution"?[decision,problem,action]:m.awareness==="ready"?[action,problem,decision]:[problem,decision,action];
-  if(["demo","case","data"].includes(m.proof)&&observation&&evidence)result.push({
-    id:"ZY-CVR-PROOF",name:"先看一项证据",main:"先看"+observation,sub:method,note:"引用 "+evidence.id+" · "+evidence.pointer+"。正文须展示对应原件。"
-  });
-  for(const item of result){
-    const note=(m.body?" 兑现依据："+m.body.slice(0,110):"")+(m.accountSnapshot?.position?" 账号定位："+m.accountSnapshot.position:"")+(sources.length?" 资料："+sources.map(f=>f.id).join("、"):"");
-    item.note+=note;
-    item.main=item.main.slice(0,90);
-    item.sub=item.sub.slice(0,120);
-  }
-  state.proposals=result.filter((item,i)=>result.findIndex(previous=>previous.main===item.main&&previous.sub===item.sub)===i);
-  briefState.matched=matchKnowledge(m);
+  state.proposals=plan.cards;
+  showPlanSummary(meta,plan);
+  briefState.matched=matchKnowledge(meta);
   drawMatches();selectProposal(0);
 }
 function drawProposals(){
   const list=$("candidate-list");list.replaceChildren();
   state.proposals.forEach((item,index)=>{
+    const card=make("div","","proposal-card");
     const button=make("button","","candidate");button.type="button";button.dataset.index=index;
     button.setAttribute("aria-pressed",String(state.selected===index));
-    button.append(make("span",item.name,"mechanism"), make("b",item.main||"手动填写主副标题"),make("small",item.sub));
-    list.append(button);
+    const summary=(index===0&&!item.risk?"优先建议 · ":"")+item.name+" · "+(item.risk?"待核":item.score+" / 100");
+    button.append(make("span",summary,"mechanism"),make("b",item.main),make("small",item.sub));
+    card.append(button,scoreCard(item));
+    list.append(card);
   });
 }
 function validateEvidence(meta, main, sub){
@@ -247,7 +224,9 @@ function refreshA(){
   const meta=metaSnapshot();
   $("proof-chip").textContent=proof[meta.proof];
   const error=validateEvidence(meta,$("draft-main").value,$("draft-sub").value);
-  $("candidate-note").textContent=ready&&state.stale?"简报或资料已修改，重新生成候选后可确认。":error||state.proposals[state.selected]?.note||"填写左侧三项后生成候选。也可以直接填写主副标题。";
+  const selected=state.proposals[state.selected];
+  const altered=selected&&($("draft-main").value!==selected.main||$("draft-sub").value!==selected.sub);
+  $("candidate-note").textContent=ready&&state.stale?"简报或资料已修改，重新生成候选后可确认。":error||(altered?"当前文案已手动改动。候选评分保留原案，确认前请复核证据和利他价值。":selected?.note)||"填写受众、问题和内容价值后生成候选。也可以直接填写主副标题。";
   $("confirm-copy").disabled=(ready&&state.stale)||!$("draft-main").value.trim()||Boolean(error);
   $("copy-revision").textContent=state.confirmed?"已确认 v"+state.confirmed.rev+" · 可在 B 页恢复":"主副标题会同步到封面页";
 }
@@ -263,7 +242,12 @@ function confirm(){
   if((state.proposals.length&&state.stale)||!title)return;
   if(meta.accountSnapshot&&meta.accountSnapshot.platform!==meta.platform){say("目标账号与入口平台不一致。");return;}
   if(validateEvidence(meta,title,subtitle))return;
-  state.confirmed={rev:++state.rev,title,subtitle,meta,rule:state.proposals[state.selected]?.id||"manual",source:briefState.matched.length?"知演 V2.1 · "+briefState.matched.map(item=>item.id).join(" / "):"手填标题",
+  state.confirmed={rev:++state.rev,title,subtitle,meta,rule:selectedRule(title,subtitle),source:briefState.matched.length?"知演 V2.1 · "+briefState.matched.map(item=>item.id).join(" / "):"手填标题",
     materials:briefState.files.map(({id,file,role,pointer})=>({id,name:file.name,role,pointer}))};
   useApproved();show("b");
+}
+
+function selectedRule(title,subtitle){
+  const item=state.proposals[state.selected];
+  return item&&title===item.main&&subtitle===item.sub?item.id:"manual";
 }

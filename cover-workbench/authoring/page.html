@@ -4,7 +4,7 @@
 <title>自媒体封面工作台</title><style>__CSS__</style></head>
 <body>
 <header class="site-head"><div class="brand"><span class="logomark" aria-hidden="true"></span><div><strong>自媒体封面工作台</strong></div></div>
-<nav class="steps" aria-label="创作工作区"><button data-go="a" aria-current="page">标题策划</button><button data-go="b">生成封面</button><button data-go="c">配方精修</button></nav>
+<nav class="steps" aria-label="创作工作区"><button data-go="a" aria-current="page">标题策划</button><button data-go="b">生成封面</button><button data-go="c">编辑</button></nav>
 <div class="site-links"><span id="service-badge" class="service"><i></i><span>本地排版</span></span><a class="quiet" href="../#library">原资产库</a></div></header>
 <main>
 <section id="screen-a" aria-labelledby="title-a">
@@ -13,11 +13,16 @@
 <div class="panel brief"><div class="panel-top"><h2>任务简报</h2><span id="task-id" class="id-label"></span></div>
 <form id="brief">
 <div class="fields">
-<label class="field">谁会点开 <span class="sr-only">必填</span><input name="audience" maxlength="80" required placeholder="例如：亲自上新的小店主"></label>
+<label class="field full">产品 / 内容 / 服务<input name="product" maxlength="64" placeholder="例如：AI 视频制作与剪辑工作流"></label>
+<label class="field">业务主目标<select id="business-goal" name="goal" required></select></label>
+<label class="field">辅助目标<select id="secondary-goal" name="secondary"><option value="">不设置</option></select></label>
+<label class="field">营销类型<select id="marketing-type" name="marketing"><option value="">按任务判断</option></select></label>
+<label class="field">内容形式<select id="content-format" name="format"><option value="">不指定</option></select></label>
+<label class="field">目标受众 / 决策角色 <span class="sr-only">必填</span><input name="audience" maxlength="80" required placeholder="例如：亲自上新的小店主"></label>
 <label class="field">想解决什么 <span class="sr-only">必填</span><input name="subject" maxlength="38" required placeholder="例如：判断新品能不能上架"></label>
 <label class="field full">看完能带走什么 <span class="sr-only">必填</span><input name="method" maxlength="70" required placeholder="例如：用一件商品查缺项和审核人"></label>
 <label class="field">发布入口<select name="route" id="route"></select></label>
-<label class="field">标题切入<select name="awareness"><option value="">自动 · 从问题切入</option><option value="solution">正在比较 · 给一个判断标准</option><option value="ready">准备行动 · 给一步做法</option></select></label>
+<label class="field">受众判断阶段<select name="awareness"><option value="">问题意识</option><option value="unaware">尚未意识到需求</option><option value="solution">正在比较 · 给一个判断标准</option><option value="ready">准备行动 · 给一步做法</option></select></label>
 </div>
 <details class="section-group assists" id="brief-extra">
 <summary>补充账号、具体卡点或证据</summary>
@@ -27,6 +32,7 @@
 <label class="field full">具体卡点或比较条件<input name="friction" maxlength="66" placeholder="例如：规格资料缺项，正在决定是否先做封面"></label>
 <label class="field">证据类型<select name="proof"><option value="none">尚未登记</option><option value="draft">流程草稿</option><option value="demo">可复现演示 / 样件</option><option value="case">经授权可核案例</option><option value="data">原始数据与可核口径</option></select></label>
 <label class="field">封面会用到的原件 / 观察项<input name="observable" maxlength="66" placeholder="例如：同一件商品的资料缺项记录"></label>
+<label class="field full">希望用户下一步做什么<input name="nextAction" maxlength="64" placeholder="例如：对照自己的业务看是否值得试用"></label>
 <label class="field full">封面承诺靠什么兑现<textarea name="body" rows="2" maxlength="600" placeholder="写清原稿、画面或截图中会出现的具体内容"></textarea></label>
 </div>
 <div id="brief-drop" class="brief-drop">
@@ -39,32 +45,35 @@
 </form></div>
 <div class="panel proposals">
 <div class="panel-top"><h2>标题方案</h2><span id="proof-chip" class="chip"></span></div>
+<div id="plan-context" class="plan-context"></div>
 <div id="candidate-list" class="candidate-list"></div>
 <div id="candidate-note" class="candidate-note help" role="status"></div>
 <div class="selected-fields">
 <div class="fields"><label class="field">主标题 *<input id="draft-main" maxlength="90"></label><label class="field">副标题（可留空）<input id="draft-sub" maxlength="120"></label></div>
 <div class="actions"><button id="confirm-copy" class="primary">确认并进入封面 <span aria-hidden="true">→</span></button><span id="copy-revision" class="help"></span></div>
 </div>
-<details id="knowledge" class="source-note"><summary>查看匹配规则与资料</summary><div id="matches"></div></details>
+<details id="knowledge" class="source-note"><summary>查看匹配规则与资料</summary><p><a id="marketing-origin" target="_blank" rel="noopener">知演营销策略知识源</a> · <a href="./knowledge/">工作台知识与评分口径</a></p><div id="matches"></div></details>
 </div>
 </div>
 </section>
 <section id="screen-b" aria-labelledby="title-b" hidden>
-<div class="page-head"><div><h1 id="title-b" tabindex="-1">生成封面</h1><p>上传一张原图，选择多个风格，每个风格生成一张可精修的封面。</p></div><button class="secondary" id="load-cover-example">载入出图示例</button></div>
+<div class="page-head"><div><h1 id="title-b" tabindex="-1">生成封面</h1><p>上传一张或多张图片，按所选风格、信息结构和构图生成可编辑草稿。</p></div><button class="secondary" id="load-cover-example">载入出图示例</button></div>
 <div class="studio-grid">
-<aside class="panel sidebar style-panel"><div class="panel-top"><h2>风格库</h2><span id="style-count" class="id-label"></span></div>
+<aside class="panel sidebar style-panel"><div class="panel-top"><h2>风格库</h2><div class="canvas-tools"><span id="style-count" class="id-label"></span><button class="quiet" id="new-style" aria-label="上传自定义风格">＋</button></div></div>
+<div class="tabs" id="library-tabs" aria-label="资产类型"><button class="quiet" data-library="styles" aria-pressed="true">视觉风格</button><button class="quiet" data-library="structures" aria-pressed="false">信息结构</button><button class="quiet" data-library="layouts" aria-pressed="false">构图实例</button><button class="quiet" data-library="favorites" aria-pressed="false">收藏</button></div>
+<div id="folder-actions" class="line-actions" hidden><label class="field grow">收藏夹<select id="folder-select"></select></label><button class="quiet" id="new-folder">新建</button><button class="quiet" id="rename-folder">改名</button></div>
 <label class="sr-only" for="style-search">搜索风格</label><input class="search" id="style-search" type="search" placeholder="搜索风格">
-<label class="field tag-filter">按标签查看<select id="style-filter"><option value="">全部标签</option></select></label>
+<label class="field tag-filter" id="style-tag-field">按标签查看<select id="style-filter"><option value="">全部标签</option></select></label>
 <p class="help" id="catalog-meta"></p>
 <div id="style-library" class="style-library"></div></aside>
 <div class="studio-center">
-<div class="panel art-panel"><div class="canvas-bar"><h2>原始素材</h2><div class="canvas-tools"><button class="quiet" id="zoom-source" hidden>查看原图</button><button class="quiet" id="clear-source" hidden>清除</button></div></div>
+<div class="panel art-panel"><div class="canvas-bar"><h2>素材排版</h2><div class="canvas-tools"><button class="quiet" id="zoom-source" hidden>查看选中原图</button><button class="quiet" id="clear-source" hidden>移除当前</button></div></div>
 <div class="art-stage original-stage" id="source-drop">
 <div class="empty-state" id="source-empty"><span class="placeholder-icon" aria-hidden="true">↑</span><strong>上传目标图片</strong><p class="help">点击选择或拖入 PNG、JPG、WebP</p>
-<label class="file-button">选择图片<input id="upload-b" type="file" accept="image/png,image/jpeg,image/webp"></label></div>
-<img id="original-image" alt="本轮上传原图" hidden>
+<label class="file-button">选择图片<input id="upload-b" type="file" multiple accept="image/png,image/jpeg,image/webp"></label></div>
+<canvas id="b-media-canvas" aria-label="素材画布，点击选中并拖动图片" hidden></canvas>
 </div>
-<div class="art-foot"><span id="asset-name">尚未上传</span><span id="image-dims"></span></div></div>
+<div id="media-controls" class="media-controls" hidden><p class="help">拖动或调整后保留该素材位置。未移动的首张图随所选构图适配。</p><div id="media-list" class="tabs"></div><div class="line-actions"><button class="quiet" id="back-layer">下移一层</button><button class="quiet" id="front-layer">上移一层</button><label class="field grow">尺寸 <input id="media-scale" type="range" min="12" max="180" step="0.5"></label></div></div><div class="art-foot"><span id="asset-name">尚未上传</span><span id="image-dims"></span></div></div>
 <details class="panel result-drawer" id="results-drawer" open><summary><span>生成结果</span><span id="batch-count" class="id-label">0 张</span></summary><p id="batch-status" class="help" role="status"></p><div id="result-grid" class="result-grid"></div></details>
 </div>
 <aside class="panel sidebar input-panel"><div class="panel-top"><h2>生成设置</h2><span id="approved-badge" class="chip"></span></div>
@@ -74,15 +83,17 @@
 <label class="field">副标题（可留空）<textarea id="b-sub" maxlength="120" rows="2" placeholder="补充对象、方法或范围"></textarea></label>
 <div class="fields"><label class="field">封面比例<select id="ratio"><option>3:4</option><option>4:5</option><option>1:1</option><option>9:16</option></select></label>
 <label class="field">发布平台<select id="b-platform"><option value="">未指定</option><option value="xiaohongshu">小红书</option><option value="douyin">抖音</option><option value="wechat">微信视频号</option></select></label></div>
+<label class="field">生成数量<input id="generation-count" type="number" min="1" max="24" step="1" placeholder="默认：每种风格 1 张"></label>
+<p class="help" id="layout-selection">由选中风格确定构图</p>
 <label class="field">GPT 画面要求（可选）<textarea id="visual-notes" rows="2" maxlength="320" placeholder="例如：保留人物的服装与表情，背景换成明亮室内"></textarea></label>
 </div>
-<div class="vertical-actions"><button class="primary" id="generate-cover">生成排版草稿</button><button class="quiet" id="local-cover" hidden>只做本地排版</button><label class="file-button">更换图片<input id="upload-replace" type="file" accept="image/png,image/jpeg,image/webp"></label></div>
+<div class="vertical-actions"><button class="primary" id="generate-cover">生成排版草稿</button><button class="quiet" id="local-cover" hidden>只做本地排版</button><label class="file-button">添加素材<input id="upload-replace" type="file" multiple accept="image/png,image/jpeg,image/webp"></label></div>
 <p class="help" id="api-hint" role="status"></p>
 </aside>
 </div>
 </section>
 <section id="screen-c" aria-labelledby="title-c" hidden>
-<div class="page-head"><div><h1 id="title-c" tabindex="-1">配方精修</h1><p>选一张封面，在右侧编辑图层，检查后导出。</p></div><div class="actions"><label class="file-button">导入配方<input id="import-recipe" type="file" accept="application/json,.json"></label><button class="secondary" data-go="b">返回生成封面</button></div></div>
+<div class="page-head"><div><h1 id="title-c" tabindex="-1">编辑</h1><p>选一张封面，在右侧编辑图层，检查后导出。</p></div><div class="actions"><label class="file-button">导入配方<input id="import-recipe" type="file" accept="application/json,.json"></label><button class="secondary" data-go="b">返回生成封面</button></div></div>
 <div id="edit-empty" class="panel empty-state"><strong>还没有可以精修的封面</strong><p class="help">生成或载入一组结果后，这里会显示创作清单。</p><button class="primary" id="load-editor-sample">加载可编辑示例</button><button class="secondary" data-go="b">去生成封面</button></div>
 <div id="edit-workspace" class="studio-grid edit-grid" hidden>
 <aside class="panel sidebar result-list-panel"><div class="panel-top"><h2>创作结果</h2><span class="id-label" id="filtered-count"></span></div>
@@ -103,10 +114,10 @@
 <button data-layer="main" aria-pressed="true">主标题</button><button data-layer="sub" aria-pressed="false">副标题</button>
 <button data-layer="graphic" aria-pressed="false">图片</button><button data-layer="palette" aria-pressed="false">背景</button>
 </div>
-<div class="recipe-actions"><button class="link-btn" id="show-recipe">查看配方</button><button class="link-btn" id="undo-edit">撤回修改</button></div>
+<div id="editor-media" class="tabs" hidden></div><div class="recipe-actions"><button class="link-btn" id="show-recipe">查看配方</button><button class="link-btn" id="undo-edit">撤回修改</button></div>
 <div class="inspector-head"><h3 id="inspector-title">主标题</h3></div><div id="inspector" class="control-stack"></div>
 <details class="baseline-box"><summary>初始文案与变更</summary><p id="locked-c"></p><p id="copy-variant" class="help"></p></details>
-<div class="inspector-foot"><button class="secondary" id="show-image-edit">调整画面主体</button></div></aside>
+<div class="inspector-foot"><button class="quiet" id="download-layer">下载当前素材</button><button class="secondary" id="show-image-edit">图像二次编辑</button></div></aside>
 </div>
 </section>
 </main>
@@ -126,14 +137,25 @@
 <div class="dialog-head"><h2 id="style-detail-title">风格原件</h2><button class="secondary" data-close="style-dialog">关闭</button></div>
 <div class="style-detail-body"><div><img id="style-detail-image" alt="风格库原始参考图">
 <p class="help" id="style-detail-meta"></p></div><div><p class="help" id="style-detail-use"></p><h3>原始风格配方</h3><pre id="style-detail-prompt"></pre><div class="actions"><a id="style-detail-source" target="_blank" rel="noopener" class="link-btn">查看仓库来源</a><button id="style-detail-select" class="primary">选用风格</button></div></div></div></dialog>
+<dialog id="custom-style-dialog"><div class="dialog-head"><h2>上传自定义风格</h2><button class="quiet" data-close="custom-style-dialog">关闭</button></div><form id="custom-style-form" class="fields">
+<label class="field">风格名称<input name="name" required maxlength="36"></label><label class="field">分类 / 标签<input name="tag" maxlength="36" placeholder="例如：品牌日常"></label>
+<label class="field">文字区<select name="layout"><option value="top">上方</option><option value="left">左侧</option><option value="bottom">下方</option></select></label>
+<label class="field">参考图片<input name="photo" required type="file" accept="image/png,image/jpeg,image/webp"></label>
+<label class="field">背景色<input name="bg" type="color" value="#eee8dd"></label><label class="field">文字色<input name="fg" type="color" value="#27243c"></label>
+<label class="field">强调色<input name="accent" type="color" value="#3d67a1"></label><button class="primary" type="submit">保存风格</button></form></dialog>
+<dialog id="favorite-dialog"><div class="dialog-head"><h2 id="favorite-title">保存收藏</h2><button class="quiet" data-close="favorite-dialog">关闭</button></div><form id="favorite-form" class="fields"><label class="field full">保存到<select id="favorite-folder"></select></label><label class="field full">文件夹名称<input id="folder-name" maxlength="36"></label><button class="primary" type="submit">保存</button></form></dialog>
+<dialog id="catalog-dialog"><div class="dialog-head"><h2 id="catalog-title"></h2><button class="quiet" data-close="catalog-dialog">关闭</button></div><img id="catalog-image" alt="构图原件" hidden><p id="catalog-detail"></p><p id="catalog-limit" class="help"></p><button class="primary" id="use-catalog">选用</button></dialog>
 <dialog id="recipe-dialog"><div class="dialog-head"><h2>当前封面配方</h2><button class="secondary" data-close="recipe-dialog">关闭</button></div><p class="help">导出含当前图层、图片和文案来源。</p><pre id="recipe-display" tabindex="0"></pre><button class="primary" id="download-recipe">下载配方 JSON</button></dialog>
-<dialog id="image-dialog"><div class="dialog-head"><h2>调整画面主体</h2><button class="secondary" data-close="image-dialog">关闭</button></div>
-<p class="help">指定需要改动和保留的区域。改好的图片会沿用当前文字图层。</p>
+<dialog id="image-dialog"><div class="dialog-head"><h2>图像二次编辑</h2><button class="secondary" data-close="image-dialog">关闭</button></div>
+<p class="help">在图上涂出修改区域，或直接描述整图改动。文字和其他素材图层保留。</p>
+<div class="image-edit-stage"><canvas id="image-mask-canvas" aria-label="用笔刷选中要修改的区域"></canvas></div>
+<div class="line-actions edit-mask-actions"><label class="field grow">笔刷大小<input id="mask-size" type="range" min="3" max="28" value="9"></label><button class="quiet" id="mask-undo">撤销选区</button><button class="quiet" id="mask-redo">重做选区</button><button class="quiet" id="mask-clear">清除选区</button></div>
+<div class="fields"><label class="field">改动类型<select id="image-action"><option value="custom">按描述修改</option><option value="replace">替换对象</option><option value="remove">移除对象</option><option value="add">添加元素</option><option value="background">更换背景</option><option value="tone">调整色调</option><option value="extend">扩图</option></select></label><label class="field">出图比例<select id="image-ratio"><option value="">沿用封面</option><option>3:4</option><option>4:5</option><option>1:1</option><option>9:16</option></select></label></div>
 <label class="field">改什么、保留什么<textarea id="image-instruction" rows="4" maxlength="320" placeholder="例如：更换手里的道具，保留人物姿势、画面比例和左侧留白。"></textarea></label>
 <p id="image-api-note" class="help" role="status"></p>
-<div class="actions"><button class="primary" id="apply-image-edit">用 GPT 调整</button><button class="secondary" id="download-image-source">下载无字画面</button><button class="secondary" id="download-image-request">下载编辑指令</button></div>
+<div class="actions"><button class="primary" id="apply-image-edit">用 GPT 调整</button><button class="secondary" id="download-image-source">下载当前素材</button><button class="secondary" id="download-image-request">下载编辑请求</button></div>
 <div class="image-return"><label class="file-button">回填已编辑图片<input id="upload-c" type="file" accept="image/png,image/jpeg,image/webp"></label></div></dialog>
-<dialog id="zoom-dialog" class="zoom-dialog"><div class="dialog-head"><h2 id="zoom-title">大图预览</h2><button class="secondary" data-close="zoom-dialog">关闭</button></div><div class="zoom-content"><img id="zoom-img" alt="上传原图" hidden><canvas id="zoom-canvas" aria-label="放大封面结果" hidden></canvas></div><div class="actions"><button class="primary" id="zoom-edit" hidden>打开配方精修</button></div></dialog>
+<dialog id="zoom-dialog" class="zoom-dialog"><div class="dialog-head"><h2 id="zoom-title">大图预览</h2><button class="secondary" data-close="zoom-dialog">关闭</button></div><div class="zoom-content"><img id="zoom-img" alt="上传原图" hidden><canvas id="zoom-canvas" aria-label="放大封面结果" hidden></canvas></div><div class="actions"><button class="primary" id="zoom-edit" hidden>打开编辑</button></div></dialog>
 <script>const embedded=__DATA__;const sourceCatalog=__CATALOG__;const styleMedia=__STYLE_MEDIA__;
 __JS__
 </script></body></html>

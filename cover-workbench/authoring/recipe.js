@@ -14,27 +14,44 @@ async function importRecipe(event){
   try{
     if(file.size>20*1024*1024)throw Error("配方超过 20 MB。");
     const from=JSON.parse(await file.text());
-    if(from?.version!=="cover-preview/2"||!Object.hasOwn(sizes,from.ratio)||!styleFor(from.style))throw Error("只支持本工作台导出的配方格式。");
+    if(from?.version!=="cover-preview/2"||!Object.hasOwn(sizes,from.ratio)||(!styleFor(from.style)&&(!/^MY-[A-Z0-9]{8}$/.test(from.style)||typeof from.styleName!=="string")))throw Error("只支持本工作台导出的配方格式。");
     const {main,sub,graphic}=from.layers||{},palette=from.palette||{};
     if(!validText(main,90)||!validText(sub,120)||!validPosition(graphic,-75,95,180)||
       !colorPattern.test(palette.base)||!colorPattern.test(palette.accent))throw Error("配方的图层位置、文字或配色无效。");
-    const image=graphic.asset?.image;
-    if(typeof image!=="string"||image.length>16_777_241||!imagePattern.test(image))throw Error("配方需要包含本机 PNG、JPG 或 WebP 图片。");
-    const img=getImage(image);await img.decode();
-    if(!img.naturalWidth||img.naturalWidth*img.naturalHeight>40_000_000)throw Error("配方图片尺寸无效。");
+    const extras=from.layers.media??[];
+    if(!Array.isArray(extras)||extras.length>5||extras.some(layer=>!validPosition(layer,-75,95,180)))throw Error("附加素材图层无效。");
+    const materialData=await Promise.all([graphic,...extras].map(async layer=>{
+      const image=layer.asset?.image;
+      if(typeof image!=="string"||image.length>16_777_241||!imagePattern.test(image))throw Error("配方需要包含本机 PNG、JPG 或 WebP 图片。");
+      const img=getImage(image);await img.decode();
+      if(!img.naturalWidth||img.naturalWidth*img.naturalHeight>40_000_000)throw Error("配方图片尺寸无效。");
+      return {x:layer.x,y:layer.y,width:layer.width,asset:{image,name:cleanString(layer.asset.name,160)||file.name,source:"配方随附图片"}};
+    }));
     const approval=from.approval||{};
     const meta=approval.meta||{};
     const importedPlatform=Object.hasOwn(platforms,meta.platform)?meta.platform:"";
     const sourceProof=Object.hasOwn(proof,meta.proof)?meta.proof:undefined;
     const basis={title:cleanString(approval.title,90)||main.text,subtitle:cleanString(approval.subtitle,120),
-      meta:{platform:importedPlatform,subject:cleanString(meta.subject,38),proof:sourceProof,evidenceRefs:Array.isArray(meta.evidenceRefs)?meta.evidenceRefs.filter(ref=>typeof ref==="string").slice(0,30):[],
+      meta:{platform:importedPlatform,subject:cleanString(meta.subject,38),proof:sourceProof,
+        ...Object.fromEntries(["product","goal","secondary","marketing","format","audience","method","nextAction","awareness"].map(key=>[key,cleanString(meta[key],90)])),evidenceRefs:Array.isArray(meta.evidenceRefs)?meta.evidenceRefs.filter(ref=>typeof ref==="string").slice(0,30):[],
         accountSnapshot:meta.accountSnapshot?{constraints:cleanString(meta.accountSnapshot.constraints,150)}:null},
       source:cleanString(approval.source,220)||"导入的配方"};
-    const asset={image,name:cleanString(graphic.asset.name,160)||file.name,source:"配方随附图片"};
-    const recipe=makeRecipe(from.style,asset,from.ratio,basis,{sampleArt:from.fullBleed===false});
+    const [primary,...others]=materialData;
+    const recipe=makeRecipe(styleFor(from.style)?from.style:defaultStyles[0],primary.asset,from.ratio,basis,{sampleArt:from.fullBleed===false});
+    recipe.style=from.style;recipe.styleName=cleanString(from.styleName,36)||recipe.styleName;
+    if(["arch","round","split","bottom","card"].includes(from.kind))recipe.kind=from.kind;
+    const shape=from.design;
+    if(shape&&typeof shape==="object"){
+      recipe.design={
+        structure:libraryAsset("structures",shape.structure)?.id||null,
+        layout:libraryAsset("layouts",shape.layout)?.id||null,
+        derivedLayout:libraryAsset("layouts",shape.derivedLayout)?.id||null,
+      };
+    }
     recipe.palette={base:palette.base,accent:palette.accent};
     const restoreText=({text,x,y,width,size,color})=>({text,x,y,width,size,color});
-    recipe.layers={main:restoreText(main),sub:restoreText(sub),graphic:{x:graphic.x,y:graphic.y,width:graphic.width,asset}};
+    recipe.layers={main:restoreText(main),sub:restoreText(sub),graphic:primary};
+    if(others.length)recipe.layers.media=others;
     const result=addResult(recipe,"imported","用户导入");
     for(const id of ["c-search","c-style","c-platform","c-status"])$(id).value="";
     openCover(result.resultId);

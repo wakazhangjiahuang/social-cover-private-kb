@@ -40,7 +40,7 @@ async function runJobs(jobs){
       try{
         const generated=await imageCall({operation:"generate",style:job.style,ratio:job.ratio,image:job.asset.image,notes:job.notes,platform:job.basis.meta.platform});
         const asset={name:style.name+" · GPT 画面",source:generated.model,image:generated.image};
-        addResult(makeRecipe(style.id,asset,job.ratio,job.basis),"gpt",generated.model,{requestId:generated.requestId||null,original:{name:job.asset.name,width:job.asset.width,height:job.asset.height}});
+        addResult(generatedLayout(job,asset,false),"gpt",generated.model,{requestId:generated.requestId||null,original:{name:job.asset.name,width:job.asset.width,height:job.asset.height}});
         state.failed.delete(job.id);complete++;
       }catch(error){
         const message=error.name==="TimeoutError"?"等待超时，可手动重试本张。":error.message;
@@ -52,22 +52,34 @@ async function runJobs(jobs){
     $("batch-status").textContent=complete+" 张成功"+(failed?"，"+failed+" 张可重试。":"。");
   }finally{state.busy=false;updateBControls();drawBatch();}
 }
+function generationCount(){
+  const raw=$("generation-count").value;
+  return raw?Number(raw):state.styles.size;
+}
 async function generate(forceLocal){
   if(state.busy)return;
-  const basis=manualBasis(), asset=state.asset;
+  const basis=manualBasis(), materials=copy(workspaceMaterials.items),asset=materials[0]?.asset;
   const error=validateEvidence(basis.meta,basis.title,basis.subtitle);
   if(!asset){say("请先上传目标图片。");$("source-empty").scrollIntoView({block:"center"});return;}
   if(!basis.title){say("请先填写主标题。");$("b-main").focus();return;}
   if(error){say(error);return;}
   if(!state.styles.size){say("请至少选择一种风格。");return;}
-  const captured=[...state.styles].map(style=>({id:newId("J"),style,asset,ratio:state.ratio,basis,notes:$("visual-notes").value.trim()}));
+  const count=generationCount();
+  if(count<1||count>24||!Number.isInteger(count)){$("generation-count").reportValidity();say("生成数量请填 1–24 张。");return;}
+  const list=[...state.styles];
+  const captured=Array.from({length:count},(_,i)=>{
+    const style=list[i%list.length], placement=chosenPlacement(styleFor(style));
+    return {id:newId("J"),style,asset,materials,ratio:state.ratio,basis,variant:Math.floor(i/list.length),
+      placement:placement.geometry,design:{structure:placement.structure,layout:placement.layout,derivedLayout:placement.derivedLayout},
+      notes:$("visual-notes").value.trim()};
+  });
   await checkService();
   if(state.busy)return;
   await document.fonts.ready;
   if(state.busy)return;
-  if(!state.api.configured||forceLocal){
+  if(!state.api.configured||forceLocal||list.some(id=>findCustom(id))){
     for(const job of captured){
-      addResult(makeRecipe(job.style,job.asset,job.ratio,job.basis,{sampleArt:true}),"local","原图与风格排版");
+      addResult(generatedLayout(job,job.asset,true),"local","原图与风格排版");
     }
     $("results-drawer").open=true;
     $("batch-status").textContent="已生成 "+captured.length+" 张本地排版草稿。点图可放大或继续精修。";
@@ -77,34 +89,35 @@ async function generate(forceLocal){
   }
   await runJobs(captured);
 }
-function applyReturned(source,next,label){
+function applyReturned(source,next,label,layerId="graphic"){
   const current=state.results.find(item=>item.resultId===source.resultId);
   if(current!==source){say("这张封面已更换版本。请对新版本重新操作。");return;}
   const history=historyFor(source);
   history.push(copy(source));if(history.length>12)history.shift();
-  replaceResult({...source,edited:true,coverNo:source.coverNo+1,
-    layers:{...source.layers,graphic:{...source.layers.graphic,asset:{...next,source:label}}}});
+  const updated=copy(source);
+  updated.edited=true;updated.coverNo++;
+  layerById(updated,layerId).asset={...next,source:label};
+  replaceResult(updated);
   if(state.tab==="c"){
     drawCList();if(state.cover?.resultId===source.resultId)renderC();
   }
   $("image-dialog").close();say("已替换画面，当前文字图层保留。");
 }
 async function applyGPT(){
-  const notes=$("image-instruction").value.trim(),source=state.cover;
-  if(!notes){$("image-instruction").focus();return;}
-  const button=$("apply-image-edit");
-  if(!source||button.disabled)return;
+  const button=$("apply-image-edit");if(button.disabled)return;
+  const payload=imageEditPayload(), {source,target}=imageSession;
+  if(!payload||!source)return;
   button.disabled=true;$("image-api-note").textContent="正在调整画面…";
   try{
-    const next=await imageCall({operation:"revise",style:source.style,ratio:source.ratio,image:source.layers.graphic.asset.image,notes});
-    applyReturned(source,{name:"GPT 编辑画面",image:next.image},next.model);
+    const next=await imageCall(payload);
+    applyReturned(source,{name:"GPT 编辑画面.png",image:next.image},next.model,target);
   }catch(error){$("image-api-note").textContent=error.message;}
   finally{button.disabled=!state.api.configured;}
 }
 async function manualReturn(event){
   const file=event.target.files[0];event.target.value="";
   if(!file)return;
-  const source=state.cover;
-  try{const asset=await readImage(file);applyReturned(source,asset,"本机回填");}
+  const {source,target}=imageSession;
+  try{const asset=await readImage(file);applyReturned(source,asset,"本机回填",target);}
   catch(error){$("image-api-note").textContent=error.message;}
 }
