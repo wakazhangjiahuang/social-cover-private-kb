@@ -130,7 +130,7 @@ function paintC(){
   msg.classList.toggle("warning",outside||overlap);
   const changed=current.layers.main.text!==current.approval.title||current.layers.sub.text!==current.approval.subtitle;
   const error=validateEvidence(current.approval.meta,current.layers.main.text,current.layers.sub.text);
-  $("copy-variant").textContent=error||(changed?"当前封面用了改写文案，请复核正文承诺。":"封面文字与确认版一致。");
+  $("copy-variant").textContent=current.skillReview?current.skillReview.status+" · "+current.skillReview.note+(current.skillReview.suggested.main?" · 建议："+current.skillReview.suggested.main+" / "+current.skillReview.suggested.sub:""):error||(changed?"当前封面用了改写文案，请复核正文承诺。":"封面文字与确认版一致。");
   $("export-png").disabled=!current.layers.main.text.trim()||Boolean(error);
   $("undo-edit").disabled=!(historyFor(state.cover).length);
   $("canvas-c").classList.toggle("drag-ready",state.layer!=="palette");
@@ -232,6 +232,7 @@ function recipePayload(full){
   const [width,height]=sizes[current.ratio];
   if(!full)for(const [,picture] of pictureLayers(current))picture.asset.image="（完整导出含图片字节）";
   delete current.transient;
+  if(!full)delete current.pendingReview;
   return {...current,output:{width,height,format:"PNG"},positions:"percent",assetId:current.approval.meta.subject===sample.subject?embedded.demo.id:"custom-cover"};
 }
 function showRecipe(){

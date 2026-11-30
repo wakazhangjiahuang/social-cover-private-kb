@@ -1,0 +1,16 @@
+{
+  "schema": "social-cover-workbench-sync/1",
+  "homepage": "https://wakazhangjiahuang.github.io/social-cover-private-kb/abc/",
+  "source_ref": "b39454155583cc7d333d9a48577db5eb0e1d1044",
+  "skill_locator": "config/knowledge-locator-v2.0.json",
+  "entries": {
+    "cover-workbench/data/marketing-title.json": "56388bb45fd3661508d9b46270a1b716232673564c56f6ecbeae00956e400ba3",
+    "catalog/style-index.json": "7823e14b2bbfd76b3193511c757902f881f897f55961cc897dc33c35dc0984ae",
+    "catalog/layout-index.json": "0321fb828690762058c051942da31df76c5cf5bdcf0bf0d77e8bd3a8852ca60c",
+    "catalog/layout-family-taxonomy.json": "ef7d97f5d443bacaa8c7877c8d3d59a13309076aee9dd1cef03028cd82db7ae7",
+    "cover-components.json": "22e1f20fc0436ca6cdebb0224b3f373202052a67bcd62a1941af4288323cd252",
+    "titles/candidates.json": "c6ff1716c373147b7a5de7c0d72c78bb2e625513682d98acae059cb0a5a31566",
+    "hooks/candidates.json": "6fc157b12aa19abec6570c981e6fd2d01426a5900c81b28281ecc44257b577b7",
+    "formulas/core-formulas.json": "f07779ef14674eb38b0dc6d040fa4c634b0e673c14c35c0371878df980d40ad3"
+  }
+}

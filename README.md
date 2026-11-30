@@ -1,6 +1,6 @@
 # 自媒体封面资产库 · 基础资产 v1.4.0 / 当前执行层 V2.0
 
-[打开 A–C 封面工作台](https://wakazhangjiahuang.github.io/social-cover-private-kb/abc/) · [原工作台和资产库](https://wakazhangjiahuang.github.io/social-cover-private-kb/) · [维护说明](cover-workbench/README.md) · [Skill 交接](cover-workbench/bridge/README.md)
+[打开 A–C 封面工作台](https://wakazhangjiahuang.github.io/social-cover-private-kb/abc/) · [原工作台和资产库](https://wakazhangjiahuang.github.io/social-cover-private-kb/#library) · [维护说明](cover-workbench/README.md) · [Skill 交接](cover-workbench/bridge/README.md) · [下载与本机 MCP](cover-workbench/mcp/README.md)
 
 
 > 当前 Skill 执行入口：`config/knowledge-locator-v2.0.json`。它固定引用基础资产快照与 V2.0 增量 Overlay；平台模式为 A–H。根目录 `manifest.json` 和 `config/knowledge-locator.json` 仅代表保留的基础快照，不应单独视为完整的当前平台路由。
@@ -18,6 +18,12 @@
 | 标题／钩子／公式候选 | 225／225／10 | `titles/candidates.json`、`hooks/candidates.json`、`formulas/core-formulas.json` |
 
 这六层不是同一种分类。风格可与结构和构图组合；组合是规划参考，不代表已有18×64套成品。64款实际覆盖17类中的8类，未覆盖结构返回无图匹配并使用本轮素材原创排版。
+
+## 下载与本机 MCP
+
+[下载当前 GitHub 项目 ZIP](https://github.com/wakazhangjiahuang/social-cover-private-kb/archive/refs/heads/main.zip) · [本机启动与 MCP 安装](cover-workbench/mcp/README.md) · [知识同步校验清单](cover-workbench/data/sync.json)
+
+新版 A–C 与本机 MCP 共用封面索引、营销知识和标题判断逻辑。Skill 的 A–H 固定知识入口及旧版图文交接可继续使用。新版 A–C 使用单独的文本送审流程。
 
 ## 检索
 

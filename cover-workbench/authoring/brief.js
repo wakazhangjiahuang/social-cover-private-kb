@@ -178,7 +178,6 @@ function drawMatches(){
     card.append(make("strong",row.id+" · "+row.title),make("p",row.note));box.append(card);
   }
 }
-function addQuestion(text){return text.replace(/[？?。！!]+$/u,"")+"？";}
 function eligibleSources(){
   return briefState.files.filter(f=>f.excerpt.trim()&&f.role!=="视觉参考");
 }
@@ -204,17 +203,6 @@ function drawProposals(){
     list.append(card);
   });
 }
-function validateEvidence(meta, main, sub){
-  const text=main+" "+sub;
-  const terms=(meta.accountSnapshot?.constraints||"").split(/[,，、;；\n]/).map(x=>x.trim()).filter(Boolean);
-  const banned=terms.find(word=>text.toLowerCase().includes(word.toLowerCase()));
-  if(banned)return "当前标题包含账号禁用词「"+banned+"」。";
-  if(/(?:翻倍|零成本|100[%％]|百分百|必涨|包过|保证(?:能|涨|降|省|成功|转化|获客))/u.test(text))return "请去掉绝对或保证式承诺。";
-  if(meta.proof&&meta.proof!=="data"&&/(?:提升|降低|节省|增长|缩短|降本|增效|转化率)\s*[约近逾超]?\s*\d+(?:\.\d+)?\s*(?:[%％]|倍|小时|天)/u.test(text))return "该数据承诺需要可核原件和对应口径。";
-  if((meta.proof==="none"||meta.proof==="draft") && /(?:实测|实拍|客户案例|官方数据|真实现场)/u.test(text))return "当前证据状态无法支持这类表述，请先补对应材料。";
-  if(meta.proof==="data"&&/(?:[0-9]+\s*[%％]|节省\s*\d)/u.test(text)&&!meta.evidenceRefs?.length)return "数据承诺需要先录入证据摘录和原文定位。";
-  return "";
-}
 function metaSnapshot(){
   const m=readBrief();
   return {...m,evidenceRefs:eligibleSources().filter(f=>f.role==="证据材料"&&f.pointer.trim()).map(f=>f.id)};
@@ -228,6 +216,7 @@ function refreshA(){
   const altered=selected&&($("draft-main").value!==selected.main||$("draft-sub").value!==selected.sub);
   $("candidate-note").textContent=ready&&state.stale?"简报或资料已修改，重新生成候选后可确认。":error||(altered?"当前文案已手动改动。候选评分保留原案，确认前请复核证据和利他价值。":selected?.note)||"填写受众、问题和内容价值后生成候选。也可以直接填写主副标题。";
   $("confirm-copy").disabled=(ready&&state.stale)||!$("draft-main").value.trim()||Boolean(error);
+  $("export-title-handoff").disabled=$("confirm-copy").disabled;
   $("copy-revision").textContent=state.confirmed?"已确认 v"+state.confirmed.rev+" · 可在 B 页恢复":"主副标题会同步到封面页";
 }
 function selectProposal(index){

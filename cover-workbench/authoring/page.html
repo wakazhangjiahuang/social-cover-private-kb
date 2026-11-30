@@ -5,7 +5,7 @@
 <body>
 <header class="site-head"><div class="brand"><span class="logomark" aria-hidden="true"></span><div><strong>自媒体封面工作台</strong></div></div>
 <nav class="steps" aria-label="创作工作区"><button data-go="a" aria-current="page">标题策划</button><button data-go="b">生成封面</button><button data-go="c">编辑</button></nav>
-<div class="site-links"><span id="service-badge" class="service"><i></i><span>本地排版</span></span><a class="quiet" href="../#library">原资产库</a></div></header>
+<div class="site-links"><span id="service-badge" class="service"><i></i><span>本地排版</span></span><a class="quiet" href="../#library">原资产库</a><a class="quiet" href="https://github.com/wakazhangjiahuang/social-cover-private-kb#下载与本机-mcp">下载与 MCP</a></div></header>
 <main>
 <section id="screen-a" aria-labelledby="title-a">
 <div class="page-head"><div><h1 id="title-a" tabindex="-1">标题策划</h1><p>写清给谁看、解决什么、看完能带走什么。</p></div><button class="secondary" id="load-example">载入示例</button></div>
@@ -47,10 +47,10 @@
 <div class="panel-top"><h2>标题方案</h2><span id="proof-chip" class="chip"></span></div>
 <div id="plan-context" class="plan-context"></div>
 <div id="candidate-list" class="candidate-list"></div>
-<div id="candidate-note" class="candidate-note help" role="status"></div>
+<p id="skill-review-note" class="help" role="status"></p><div id="candidate-note" class="candidate-note help" role="status"></div>
 <div class="selected-fields">
 <div class="fields"><label class="field">主标题 *<input id="draft-main" maxlength="90"></label><label class="field">副标题（可留空）<input id="draft-sub" maxlength="120"></label></div>
-<div class="actions"><button id="confirm-copy" class="primary">确认并进入封面 <span aria-hidden="true">→</span></button><span id="copy-revision" class="help"></span></div>
+<div class="actions"><button id="export-title-handoff" class="secondary" disabled>导出 Skill 交接</button><label class="file-button">导入审读结果<input id="import-title-review" type="file" accept="application/json,.json"></label><button id="confirm-copy" class="primary">确认并进入封面 <span aria-hidden="true">→</span></button><span id="copy-revision" class="help"></span></div>
 </div>
 <details id="knowledge" class="source-note"><summary>查看匹配规则与资料</summary><p><a id="marketing-origin" target="_blank" rel="noopener">知演营销策略知识源</a> · <a href="./knowledge/">工作台知识与评分口径</a></p><div id="matches"></div></details>
 </div>
@@ -93,7 +93,7 @@
 </div>
 </section>
 <section id="screen-c" aria-labelledby="title-c" hidden>
-<div class="page-head"><div><h1 id="title-c" tabindex="-1">编辑</h1><p>选一张封面，在右侧编辑图层，检查后导出。</p></div><div class="actions"><label class="file-button">导入配方<input id="import-recipe" type="file" accept="application/json,.json"></label><button class="secondary" data-go="b">返回生成封面</button></div></div>
+<div class="page-head"><div><h1 id="title-c" tabindex="-1">编辑</h1><p>选一张封面，在右侧编辑图层，检查后导出。</p></div><div class="actions"><label class="file-button">导入配方<input id="import-recipe" type="file" accept="application/json,.json"></label><label class="file-button">导入审读结果<input id="import-skill-result" type="file" accept="application/json,.json"></label><button class="secondary" data-go="b">返回生成封面</button></div></div>
 <div id="edit-empty" class="panel empty-state"><strong>还没有可以精修的封面</strong><p class="help">生成或载入一组结果后，这里会显示创作清单。</p><button class="primary" id="load-editor-sample">加载可编辑示例</button><button class="secondary" data-go="b">去生成封面</button></div>
 <div id="edit-workspace" class="studio-grid edit-grid" hidden>
 <aside class="panel sidebar result-list-panel"><div class="panel-top"><h2>创作结果</h2><span class="id-label" id="filtered-count"></span></div>
@@ -145,7 +145,7 @@
 <label class="field">强调色<input name="accent" type="color" value="#3d67a1"></label><button class="primary" type="submit">保存风格</button></form></dialog>
 <dialog id="favorite-dialog"><div class="dialog-head"><h2 id="favorite-title">保存收藏</h2><button class="quiet" data-close="favorite-dialog">关闭</button></div><form id="favorite-form" class="fields"><label class="field full">保存到<select id="favorite-folder"></select></label><label class="field full">文件夹名称<input id="folder-name" maxlength="36"></label><button class="primary" type="submit">保存</button></form></dialog>
 <dialog id="catalog-dialog"><div class="dialog-head"><h2 id="catalog-title"></h2><button class="quiet" data-close="catalog-dialog">关闭</button></div><img id="catalog-image" alt="构图原件" hidden><p id="catalog-detail"></p><p id="catalog-limit" class="help"></p><button class="primary" id="use-catalog">选用</button></dialog>
-<dialog id="recipe-dialog"><div class="dialog-head"><h2>当前封面配方</h2><button class="secondary" data-close="recipe-dialog">关闭</button></div><p class="help">导出含当前图层、图片和文案来源。</p><pre id="recipe-display" tabindex="0"></pre><button class="primary" id="download-recipe">下载配方 JSON</button></dialog>
+<dialog id="recipe-dialog"><div class="dialog-head"><h2>当前封面配方</h2><button class="secondary" data-close="recipe-dialog">关闭</button></div><p class="help">导出含当前图层、图片和文案来源。</p><pre id="recipe-display" tabindex="0"></pre><button class="primary" id="download-recipe">下载配方 JSON</button> <button class="secondary" id="export-editor-handoff">导出 Skill 交接</button></dialog>
 <dialog id="image-dialog"><div class="dialog-head"><h2>图像二次编辑</h2><button class="secondary" data-close="image-dialog">关闭</button></div>
 <p class="help">在图上涂出修改区域，或直接描述整图改动。文字和其他素材图层保留。</p>
 <div class="image-edit-stage"><canvas id="image-mask-canvas" aria-label="用笔刷选中要修改的区域"></canvas></div>
