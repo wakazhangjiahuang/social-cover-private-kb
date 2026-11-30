@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light">
+<title>自媒体封面工作台</title><style>__CSS__</style></head>
+<body>
+<header class="site-head"><div class="brand"><span class="logomark" aria-hidden="true"></span><div><strong>自媒体封面工作台</strong></div></div>
+<nav class="steps" aria-label="创作工作区"><button data-go="a" aria-current="page">标题策划</button><button data-go="b">生成封面</button><button data-go="c">配方精修</button></nav>
+<div class="site-links"><span id="service-badge" class="service"><i></i><span>本地排版</span></span><a class="quiet" href="../#library">原资产库</a></div></header>
+<main>
+<section id="screen-a" aria-labelledby="title-a">
+<div class="page-head"><div><h1 id="title-a" tabindex="-1">标题策划</h1><p>写清给谁看、解决什么、看完能带走什么。</p></div><button class="secondary" id="load-example">载入示例</button></div>
+<div class="copy-grid">
+<div class="panel brief"><div class="panel-top"><h2>任务简报</h2><span id="task-id" class="id-label"></span></div>
+<form id="brief">
+<div class="fields">
+<label class="field">谁会点开 <span class="sr-only">必填</span><input name="audience" maxlength="80" required placeholder="例如：亲自上新的小店主"></label>
+<label class="field">想解决什么 <span class="sr-only">必填</span><input name="subject" maxlength="38" required placeholder="例如：判断新品能不能上架"></label>
+<label class="field full">看完能带走什么 <span class="sr-only">必填</span><input name="method" maxlength="70" required placeholder="例如：用一件商品查缺项和审核人"></label>
+<label class="field">发布入口<select name="route" id="route"></select></label>
+<label class="field">标题切入<select name="awareness"><option value="">自动 · 从问题切入</option><option value="solution">正在比较 · 给一个判断标准</option><option value="ready">准备行动 · 给一步做法</option></select></label>
+</div>
+<details class="section-group assists" id="brief-extra">
+<summary>补充账号、具体卡点或证据</summary>
+<div class="fields">
+<label class="field">目标账号<select name="account" id="account-select"><option value="">不关联账号</option></select></label>
+<div class="line-actions account-slot"><button class="link-btn" id="manage-account" type="button">连接 / 管理账号</button><span id="account-context" class="help"></span></div>
+<label class="field full">具体卡点或比较条件<input name="friction" maxlength="66" placeholder="例如：规格资料缺项，正在决定是否先做封面"></label>
+<label class="field">证据类型<select name="proof"><option value="none">尚未登记</option><option value="draft">流程草稿</option><option value="demo">可复现演示 / 样件</option><option value="case">经授权可核案例</option><option value="data">原始数据与可核口径</option></select></label>
+<label class="field">封面会用到的原件 / 观察项<input name="observable" maxlength="66" placeholder="例如：同一件商品的资料缺项记录"></label>
+<label class="field full">封面承诺靠什么兑现<textarea name="body" rows="2" maxlength="600" placeholder="写清原稿、画面或截图中会出现的具体内容"></textarea></label>
+</div>
+<div id="brief-drop" class="brief-drop">
+<div class="drop-head"><div><strong>添加创作资料</strong><p class="help">可批量上传，编号后填写摘录和页码。原件留在浏览器。</p></div>
+<label class="file-button">选择文件<input id="brief-files" multiple type="file" accept=".txt,.md,.csv,.json,.pdf,.docx,.xlsx,.pptx,.png,.jpg,.jpeg,.webp"></label></div>
+<div id="attachment-list"></div>
+</div>
+</details>
+<div class="brief-actions"><button type="submit" class="primary">生成主副标题</button><span class="help">知演规则辅助</span></div>
+</form></div>
+<div class="panel proposals">
+<div class="panel-top"><h2>标题方案</h2><span id="proof-chip" class="chip"></span></div>
+<div id="candidate-list" class="candidate-list"></div>
+<div id="candidate-note" class="candidate-note help" role="status"></div>
+<div class="selected-fields">
+<div class="fields"><label class="field">主标题 *<input id="draft-main" maxlength="90"></label><label class="field">副标题（可留空）<input id="draft-sub" maxlength="120"></label></div>
+<div class="actions"><button id="confirm-copy" class="primary">确认并进入封面 <span aria-hidden="true">→</span></button><span id="copy-revision" class="help"></span></div>
+</div>
+<details id="knowledge" class="source-note"><summary>查看匹配规则与资料</summary><div id="matches"></div></details>
+</div>
+</div>
+</section>
+<section id="screen-b" aria-labelledby="title-b" hidden>
+<div class="page-head"><div><h1 id="title-b" tabindex="-1">生成封面</h1><p>上传一张原图，选择多个风格，每个风格生成一张可精修的封面。</p></div><button class="secondary" id="load-cover-example">载入出图示例</button></div>
+<div class="studio-grid">
+<aside class="panel sidebar style-panel"><div class="panel-top"><h2>风格库</h2><span id="style-count" class="id-label"></span></div>
+<label class="sr-only" for="style-search">搜索风格</label><input class="search" id="style-search" type="search" placeholder="搜索风格">
+<label class="field tag-filter">按标签查看<select id="style-filter"><option value="">全部标签</option></select></label>
+<p class="help" id="catalog-meta"></p>
+<div id="style-library" class="style-library"></div></aside>
+<div class="studio-center">
+<div class="panel art-panel"><div class="canvas-bar"><h2>原始素材</h2><div class="canvas-tools"><button class="quiet" id="zoom-source" hidden>查看原图</button><button class="quiet" id="clear-source" hidden>清除</button></div></div>
+<div class="art-stage original-stage" id="source-drop">
+<div class="empty-state" id="source-empty"><span class="placeholder-icon" aria-hidden="true">↑</span><strong>上传目标图片</strong><p class="help">点击选择或拖入 PNG、JPG、WebP</p>
+<label class="file-button">选择图片<input id="upload-b" type="file" accept="image/png,image/jpeg,image/webp"></label></div>
+<img id="original-image" alt="本轮上传原图" hidden>
+</div>
+<div class="art-foot"><span id="asset-name">尚未上传</span><span id="image-dims"></span></div></div>
+<details class="panel result-drawer" id="results-drawer" open><summary><span>生成结果</span><span id="batch-count" class="id-label">0 张</span></summary><p id="batch-status" class="help" role="status"></p><div id="result-grid" class="result-grid"></div></details>
+</div>
+<aside class="panel sidebar input-panel"><div class="panel-top"><h2>生成设置</h2><span id="approved-badge" class="chip"></span></div>
+<div class="control-stack">
+<button id="use-approved" class="quiet" hidden>恢复已确认文案</button>
+<label class="field">主标题 *<textarea id="b-main" maxlength="90" rows="2" placeholder="可直接输入主标题"></textarea></label>
+<label class="field">副标题（可留空）<textarea id="b-sub" maxlength="120" rows="2" placeholder="补充对象、方法或范围"></textarea></label>
+<div class="fields"><label class="field">封面比例<select id="ratio"><option>3:4</option><option>4:5</option><option>1:1</option><option>9:16</option></select></label>
+<label class="field">发布平台<select id="b-platform"><option value="">未指定</option><option value="xiaohongshu">小红书</option><option value="douyin">抖音</option><option value="wechat">微信视频号</option></select></label></div>
+<label class="field">GPT 画面要求（可选）<textarea id="visual-notes" rows="2" maxlength="320" placeholder="例如：保留人物的服装与表情，背景换成明亮室内"></textarea></label>
+</div>
+<div class="vertical-actions"><button class="primary" id="generate-cover">生成排版草稿</button><button class="quiet" id="local-cover" hidden>只做本地排版</button><label class="file-button">更换图片<input id="upload-replace" type="file" accept="image/png,image/jpeg,image/webp"></label></div>
+<p class="help" id="api-hint" role="status"></p>
+</aside>
+</div>
+</section>
+<section id="screen-c" aria-labelledby="title-c" hidden>
+<div class="page-head"><div><h1 id="title-c" tabindex="-1">配方精修</h1><p>选一张封面，在右侧编辑图层，检查后导出。</p></div><div class="actions"><label class="file-button">导入配方<input id="import-recipe" type="file" accept="application/json,.json"></label><button class="secondary" data-go="b">返回生成封面</button></div></div>
+<div id="edit-empty" class="panel empty-state"><strong>还没有可以精修的封面</strong><p class="help">生成或载入一组结果后，这里会显示创作清单。</p><button class="primary" id="load-editor-sample">加载可编辑示例</button><button class="secondary" data-go="b">去生成封面</button></div>
+<div id="edit-workspace" class="studio-grid edit-grid" hidden>
+<aside class="panel sidebar result-list-panel"><div class="panel-top"><h2>创作结果</h2><span class="id-label" id="filtered-count"></span></div>
+<div id="c-filters" class="control-stack">
+<label class="sr-only" for="c-search">搜索创作结果</label><input id="c-search" class="search" type="search" placeholder="搜索标题或编号">
+<div class="fields">
+<label class="field">风格<select id="c-style"><option value="">全部</option></select></label>
+<label class="field">平台<select id="c-platform"><option value="">全部</option><option value="xiaohongshu">小红书</option><option value="douyin">抖音</option><option value="wechat">视频号</option><option value="none">未指定</option></select></label>
+<label class="field full">结果状态<select id="c-status"><option value="">全部</option><option value="sample">示例</option><option value="generated">GPT 已生成</option><option value="local">本地排版</option><option value="imported">导入配方</option><option value="edited">已精修</option></select></label>
+</div></div>
+<div id="c-result-list" class="c-result-list"></div></aside>
+<div class="panel art-panel"><div class="canvas-bar"><h2>实时画布 <span class="chip" id="editor-origin"></span></h2><div class="canvas-tools"><button id="toggle-safe-c" class="quiet" aria-pressed="false">排版边界</button><span class="canvas-spec" id="spec-c"></span></div></div>
+<div class="art-stage"><div class="art-frame"><canvas id="canvas-c" aria-label="实时封面画布，可拖动选定的文字或图片图层"></canvas></div></div>
+<div class="art-foot"><span id="layout-check"></span><button class="quiet" id="fix-overlap" hidden>错开副标题</button><button class="primary" id="export-png">下载 PNG</button></div></div>
+<aside class="panel sidebar controls">
+<div class="panel-top"><h2>图层与配方</h2><span id="cover-version" class="id-label"></span></div>
+<div class="layers" id="layers">
+<button data-layer="main" aria-pressed="true">主标题</button><button data-layer="sub" aria-pressed="false">副标题</button>
+<button data-layer="graphic" aria-pressed="false">图片</button><button data-layer="palette" aria-pressed="false">背景</button>
+</div>
+<div class="recipe-actions"><button class="link-btn" id="show-recipe">查看配方</button><button class="link-btn" id="undo-edit">撤回修改</button></div>
+<div class="inspector-head"><h3 id="inspector-title">主标题</h3></div><div id="inspector" class="control-stack"></div>
+<details class="baseline-box"><summary>初始文案与变更</summary><p id="locked-c"></p><p id="copy-variant" class="help"></p></details>
+<div class="inspector-foot"><button class="secondary" id="show-image-edit">调整画面主体</button></div></aside>
+</div>
+</section>
+</main>
+<div id="status" class="toast" role="status" hidden></div>
+<dialog id="account-dialog"><div class="dialog-head"><h2>账号档案</h2><button class="secondary" data-close="account-dialog">关闭</button></div>
+<p class="help">选用平台号的定位、受众与表达约束参与策划。档案可手填或导入知演 V2.1 备份的 manifest.json。此处使用本机档案。</p>
+<div class="line-actions"><label class="field grow">现有档案<select id="account-pick"></select></label><label class="file-button">导入档案<input id="import-account" type="file" accept=".json,application/json"></label></div>
+<form id="account-form" class="fields">
+<label class="field">账号名称 *<input name="name" required maxlength="70"></label>
+<label class="field">平台<select name="platform"><option value="xiaohongshu">小红书</option><option value="douyin">抖音</option><option value="wechat">微信视频号</option></select></label>
+<label class="field full">主页地址（可选）<input name="url" type="url" maxlength="500"></label>
+<label class="field">常见受众<input name="audience" maxlength="150"></label>
+<label class="field">定位 / 内容栏目<input name="position" maxlength="130"></label>
+<label class="field full">禁用词（逗号分隔）<input name="constraints" maxlength="150"></label>
+<div class="actions full"><button type="submit" class="primary">保存并选用</button></div></form></dialog>
+<dialog id="style-dialog" class="style-dialog">
+<div class="dialog-head"><h2 id="style-detail-title">风格原件</h2><button class="secondary" data-close="style-dialog">关闭</button></div>
+<div class="style-detail-body"><div><img id="style-detail-image" alt="风格库原始参考图">
+<p class="help" id="style-detail-meta"></p></div><div><p class="help" id="style-detail-use"></p><h3>原始风格配方</h3><pre id="style-detail-prompt"></pre><div class="actions"><a id="style-detail-source" target="_blank" rel="noopener" class="link-btn">查看仓库来源</a><button id="style-detail-select" class="primary">选用风格</button></div></div></div></dialog>
+<dialog id="recipe-dialog"><div class="dialog-head"><h2>当前封面配方</h2><button class="secondary" data-close="recipe-dialog">关闭</button></div><p class="help">导出含当前图层、图片和文案来源。</p><pre id="recipe-display" tabindex="0"></pre><button class="primary" id="download-recipe">下载配方 JSON</button></dialog>
+<dialog id="image-dialog"><div class="dialog-head"><h2>调整画面主体</h2><button class="secondary" data-close="image-dialog">关闭</button></div>
+<p class="help">指定需要改动和保留的区域。改好的图片会沿用当前文字图层。</p>
+<label class="field">改什么、保留什么<textarea id="image-instruction" rows="4" maxlength="320" placeholder="例如：更换手里的道具，保留人物姿势、画面比例和左侧留白。"></textarea></label>
+<p id="image-api-note" class="help" role="status"></p>
+<div class="actions"><button class="primary" id="apply-image-edit">用 GPT 调整</button><button class="secondary" id="download-image-source">下载无字画面</button><button class="secondary" id="download-image-request">下载编辑指令</button></div>
+<div class="image-return"><label class="file-button">回填已编辑图片<input id="upload-c" type="file" accept="image/png,image/jpeg,image/webp"></label></div></dialog>
+<dialog id="zoom-dialog" class="zoom-dialog"><div class="dialog-head"><h2 id="zoom-title">大图预览</h2><button class="secondary" data-close="zoom-dialog">关闭</button></div><div class="zoom-content"><img id="zoom-img" alt="上传原图" hidden><canvas id="zoom-canvas" aria-label="放大封面结果" hidden></canvas></div><div class="actions"><button class="primary" id="zoom-edit" hidden>打开配方精修</button></div></dialog>
+<script>const embedded=__DATA__;const sourceCatalog=__CATALOG__;const styleMedia=__STYLE_MEDIA__;
+__JS__
+</script></body></html>

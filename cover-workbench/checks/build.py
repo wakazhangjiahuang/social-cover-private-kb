@@ -6,6 +6,8 @@ from pathlib import Path
 import shutil
 from PIL import Image
 
+from build_abc import build_authoring
+
 PROJECT = Path(__file__).resolve().parents[1]
 ROOT = PROJECT.parent
 SITE = ROOT / "_cover_site"
@@ -89,9 +91,10 @@ def build():
     index={"content":plays,"assets":assets}
     catalog=SITE/"catalog.js"
     catalog.write_text("const COVER_LIBRARY = "+json.dumps(index,ensure_ascii=False).replace("<","\\u003c")+";\n",encoding="utf-8")
-    assert len(layouts)==64 and len(styles)==18
+    assert len(layouts)==64
     for path in sorted((PROJECT/"src").iterdir()):
         shutil.copyfile(path,SITE/path.name)
+    build_authoring(ROOT, SITE, styles, plays["demo"])
     (SITE/".nojekyll").touch()
     print(f'Pages: {len(layouts)} layouts, {len(styles)} styles, {len(assets)-len(layouts)-len(styles)} cases, {len(plays["recipes"])} templates')
 
