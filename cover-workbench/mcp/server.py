@@ -143,13 +143,13 @@ def cover_plan(audience: str, subject: str, method: str, route: Route = "xhs",
                              input=json.dumps(payload), capture_output=True, text=True, check=True, timeout=10)
     result = json.loads(process.stdout)
     cards = [{key:value for key,value in row.items() if key not in {"score","scores"}} for row in result["cards"][:3]]
-    return result | {"cards": cards, "knowledge_ref": execution_index()["ref"], "assessment": "DRAFT_REVIEW_PENDING"}
+    return result | {"cards": cards, "knowledge_ref": execution_index()["ref"], "assessment": "SOURCE_ANALYSIS_REQUIRED"}
 
 
 @SERVER.tool()
 def cover_review_request(packet: dict) -> dict:
     """Validate a browser review packet and prepare a version-bound Skill text review."""
-    if packet.get("format") == "social-cover-decision/1":
+    if packet.get("format") == "social-cover-decision/2":
         knowledge = cover_execution_knowledge(packet.get("domain_id"), packet.get("platform_mode"), packet.get("surface"))
         if packet.get("decision_status") != "draft" or packet.get("knowledge_ref") != knowledge["knowledge_ref"]:
             raise ValueError("Expected a draft with the current execution reference")

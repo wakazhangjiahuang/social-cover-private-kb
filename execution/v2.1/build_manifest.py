@@ -4,12 +4,13 @@ import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-VERSION = "2.1.0"
+VERSION = "2.1.1"
 PUBLIC_DOMAIN_FIELDS = ("domain_id", "label", "decision", "evidence", "reject", "angles")
 DOMAIN_IDS = ("commercial-illustration", "ai-video", "ai-product-development", "longshouqiao_starry_hot_spring", "general")
 FILES = {
     "decision.cjs": ("SCS-DECISION-1", "contract", True, True),
     "decision-cli.cjs": ("SCS-CLI-1", "tooling", False, True),
+    "title-workflow.md": ("SCS-TITLE-WORKFLOW-1", "execution", False, True),
     "README.md": ("SCS-WORKFLOW-21", "execution", False, True),
     **{f"domains/{name}.json": ("SCS-DOMAIN-"+name, "domain", True, True) for name in DOMAIN_IDS},
 }
@@ -29,7 +30,7 @@ def current():
                        "path":"cover-copy/cover-copy-v5.1.md",
                        "sha256":sha256((ROOT.parent.parent/"cover-copy/cover-copy-v5.1.md").read_bytes()).hexdigest()},
     }
-    return {"id":"SCS-EXEC-2.1.0","version":VERSION,"contract":"social-cover-decision/1",
+    return {"id":"SCS-EXEC-2.1.1","version":VERSION,"contract":"social-cover-decision/2",
             "entries":entries,"inherits":refs,
             "scopes":{
                 "current":["execution/v2.1/manifest.json", "cover-copy/cover-copy-v5.1.md", "v2.0/platform-modes", "v2.0/copy-architecture"],

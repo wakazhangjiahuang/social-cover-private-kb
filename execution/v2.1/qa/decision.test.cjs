@@ -10,6 +10,8 @@ const ref=createHash("sha256").update(fs.readFileSync(path.join(__dirname,"../ma
 const date="2026-12-01T12:00:00.000Z";
 
 async function seal(p){
+  if(p.semantic_review){p.semantic_review.context_sha256=await D.fingerprint(p);
+    p.semantic_review.board_sha256=await D.boardFingerprint(p);}
   p.context_sha256=await D.fingerprint(p);
   for(const row of p.candidates){
     row.review.context_sha256=p.context_sha256;
@@ -31,6 +33,7 @@ async function fixture(b,phase="A+B"){
         criteria:D.weights.map(()=>({mark:3,reason:"模拟核对："+where}))}
     }))};
   if(phase==="B")packet.locked_copy={main:packet.candidates[0].main,sub:packet.candidates[0].sub};
+  await require("./semantic-fixture.cjs")(packet);
   await seal(packet);
   return packet;
 }
@@ -56,7 +59,7 @@ for(const b of briefs){
     f.main=b.unsupported;f.promise_map[0].scope="fact";
     await seal(p);
     const r=await D.validate(p,ref);
-    assert.deepEqual(r.passed,["T1"]);
+    assert.deepEqual(r.passed,[]);
     assert.match(r.checked[1].reasons.join(),/重复/);
     assert.match(r.checked[2].reasons.join(),/原件/);
     assert.equal(r.ready,false);
@@ -84,11 +87,11 @@ test("Unicode budget, locked text exceptions and D–H adapters",async()=>{
   for(const mode of ["D","E","F","G","H"]){
     const p=await fixture(briefs[0],"B");
     p.platform_mode=mode;p.surface=D.surfaces[mode][0];
-    p.candidates[0].main="中文".repeat(8);p.locked_copy.main=p.candidates[0].main;await seal(p);
+    p.candidates[0].main="中文".repeat(8);p.locked_copy.main=p.candidates[0].main;p.candidates[0].promise_map[0].quote=p.candidates[0].main;await seal(p);
     assert.equal((await D.validate(p,ref)).ready,true);
   }
   const p=await fixture(briefs[0],"B");
-  p.candidates[0].main="中文".repeat(8);p.locked_copy.main=p.candidates[0].main;await seal(p);
+  p.candidates[0].main="中文".repeat(8);p.locked_copy.main=p.candidates[0].main;p.candidates[0].promise_map[0].quote=p.candidates[0].main;await seal(p);
   assert.equal((await D.validate(p,ref)).ready,false);
   p.candidates[0].budget_exception="原文锁定，安排两行。";await seal(p);
   assert.equal((await D.validate(p,ref)).ready,true);

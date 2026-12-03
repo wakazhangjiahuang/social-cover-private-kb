@@ -82,7 +82,7 @@ function packetFromBrief(){
   const [platform_mode,surface]=decisionRoute[meta.route];
   const data={format:CoverDecision.format,task_id,revision:!independent&&known?known.revision+1:1,
     phase_mode:phase,domain_id:$("decision-domain").value,platform_mode,surface,knowledge_ref:execution.ref,
-    decision_status:"reviewed",task:{audience:meta.audience,decision:meta.method,topic:meta.subject},
+    decision_status:"reviewed",task:{audience:meta.audience,decision:meta.method,topic:meta.subject,body:meta.body||""},
     assets:[],candidates:[]};
   if(!meta.audience||!meta.method||!meta.subject)throw Error("先完成标题策划的受众、问题和观看所得。");
   return data;
@@ -198,6 +198,13 @@ async function importDecisionFile(event,allowLegacy=false){
        expected.scope!==CoverDecision.canonicalScope(value)))
       throw Error("回包任务、平台、入口、赛道或修订与送审记录不匹配。");
     await storePacket(value);
+    if(value.decision_status==="reviewed"){
+      $("candidate-list").replaceChildren(...value.candidates.map(c=>{
+        const card=make("div","","proposal-card");
+        card.append(make("b",c.main),make("p",c.sub),make("p",c.payoff,"help"));
+        return card;
+      }));
+    }
     $("decision-domain").value=value.domain_id;displayDecision();show("a");
     void showDecisionDialog();
   }catch(error){say(error instanceof SyntaxError?"交接 JSON 无法解析。":error.message);}
@@ -210,7 +217,7 @@ function initExecution(){
   $("decision-phase").addEventListener("change",editRows);
   $("open-decision-form").addEventListener("click",()=>{editRows();reviewForm.hidden=!reviewForm.hidden;});
   $("start-independent-b").addEventListener("click",()=>{
-    $("decision-phase").value="B";show("a");reviewForm.hidden=false;editRows();reviewForm.scrollIntoView({block:"start"});
+    $("decision-phase").value="B";show("a");say("将已定稿文案填入封面页，再导出本轮 Skill 简报复核兑现。");
   });
   $("start-layout-draft").addEventListener("click",()=>{
     if(state.basis?.packet?.phase_mode==="A+B"&&state.production==="A+B"){

@@ -41,7 +41,7 @@
 <div id="attachment-list"></div>
 </div>
 </details>
-<div class="brief-actions"><button type="submit" class="primary">生成主副标题</button><span class="help">知演规则辅助</span></div>
+<div class="brief-actions"><button type="submit" class="primary">整理本轮资料</button><span class="help">原件 → 客户决定 → 三案复审</span></div>
 </form></div>
 <div class="panel proposals">
 <div class="panel-top"><h2>标题方案</h2><span id="proof-chip" class="chip"></span></div>
@@ -56,7 +56,7 @@
 <div class="fields"><label class="field">赛道<select id="decision-domain"></select></label>
 <label class="field">制作流程<select id="decision-phase"><option value="A+B">标题确认 → 封面</option><option value="A">只确认标题</option><option value="B">使用已定稿出图</option></select></label></div>
 <p class="help" id="decision-rule"></p>
-<div class="actions"><button id="open-decision-form" class="secondary">填写人工审读</button><button id="decision-request" class="secondary">导出 Skill 送审简报</button>
+<div class="actions"><button id="open-decision-form" class="secondary" hidden>填写人工审读</button><button id="decision-request" class="secondary">导出 Skill 送审简报</button>
 <label class="file-button">导入确认板或凭证<input id="decision-import" type="file" accept="application/json,.json"></label>
 <button id="decision-resume" class="secondary" hidden>查看确认记录</button><button id="decision-json" class="secondary" disabled>下载交接 JSON</button></div>
 <details><summary>旧送审包与待回传任务</summary><div class="actions"><label class="file-button">导入旧审读结果<input id="import-title-review" type="file" accept="application/json,.json"></label><button id="export-title-handoff" class="quiet" disabled>导出旧送审包</button><button id="discard-pending" class="quiet">取消待回传任务</button></div></details>

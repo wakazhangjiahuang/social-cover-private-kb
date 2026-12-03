@@ -1,7 +1,7 @@
 "use strict";
 
 const CoverDecision = (() => {
-  const format = "social-cover-decision/1";
+  const format = "social-cover-decision/2";
   const phases = ["A", "A+B", "B"];
   const surfaces = {
     A:["recommendation","search","profile","share"], B:["recommendation","friends","profile","share"],
@@ -106,13 +106,54 @@ const CoverDecision = (() => {
   function contextPayload(p) {
     return {task_id:p.task_id,revision:p.revision,phase_mode:p.phase_mode,domain_id:p.domain_id,
       platform_mode:p.platform_mode,surface:p.surface,task:p.task,assets:p.assets,knowledge_ref:p.knowledge_ref,
-      locked_copy:p.locked_copy??null};
+      locked_copy:p.locked_copy??null,author_id:p.author_id??null};
   }
   const fingerprint = p => hash(contextPayload(p));
   const canonicalScope = p => canonical([p.phase_mode,p.domain_id,p.platform_mode,p.surface,p.task]);
   const candidateFingerprint = ({review, candidate_sha256, ...candidate}) => hash(candidate);
+  const boardFingerprint = p => hash(p.candidates.map(({review,candidate_sha256,...c})=>c));
+  function grounded(p) {
+    const issues=[];
+    if(!text(p.author_id)||!text(p.task.body))issues.push("缺创作者与实际正文。");
+    for(const c of p.candidates){
+      for(const field of ["customer_question","selection_reason","objection","response"])
+        if(!text(c[field]))issues.push(c.candidate_id+" 缺客户问题或自辩处置。");
+      for(const layer of ["main","sub"]){
+        if(!c[layer])continue;
+        const maps=c.promise_map.filter(m=>m.layer===layer);
+        if(!maps.length||!maps.some(m=>m.quote===c[layer]))issues.push(c.candidate_id+" 主副原文映射不完整。");
+        for(const m of maps){
+          const asset=p.assets.find(a=>a.id===m.asset_id);
+          if(!text(m.answer_quote)||!p.task.body?.includes(m.answer_quote)||
+             !text(m.source_quote)||!asset?.excerpt?.includes(m.source_quote))
+            issues.push(c.candidate_id+" 缺可逐字核对的正文答案或原件摘录。");
+        }
+      }
+    }
+    return issues;
+  }
+  function semanticIssues(p) {
+    const r=p.semantic_review,issues=grounded(p);
+    if(!object(r)||!text(r.reviewer_id)||r.reviewer_id===p.author_id||r.blind_first!==true||
+       !date(r.reviewed_at)||r.context_sha256!==p.context_sha256||
+       !Array.isArray(r.items)||!Array.isArray(r.pairs))return [...issues,"缺独立上下文的盲读与来源复核记录。"];
+    for(const c of p.candidates){
+      const rows=r.items.filter(i=>i.candidate_id===c.candidate_id);
+      const i=rows[0];
+      if(rows.length!==1||!["audience_readback","payoff_readback","sub_delta","claim_boundary","reason"].every(k=>text(i?.[k]))||
+         !["task_fit","fulfillment","complementary"].every(k=>i[k]==="PASS"))
+        issues.push(c.candidate_id+" 独立审读未通过。");
+    }
+    for(let i=0;i<p.candidates.length;i++)for(let j=i+1;j<p.candidates.length;j++){
+      const a=p.candidates[i].candidate_id,b=p.candidates[j].candidate_id;
+      const rows=r.pairs.filter(x=>x.left===a&&x.right===b||x.left===b&&x.right===a);
+      if(rows.length!==1||rows[0].distinct!=="PASS"||!text(rows[0].different_answer)||!text(rows[0].reason))
+        issues.push(a+"/"+b+" 缺同任务下的实质答案差异。");
+    }
+    return issues;
+  }
   const approvedPayload = p => ({
-    ...contextPayload(p),context_sha256:p.context_sha256,candidates:p.candidates,
+    ...contextPayload(p),author_id:p.author_id,semantic_review:p.semantic_review,context_sha256:p.context_sha256,candidates:p.candidates,
     recommendation:p.recommendation??null,shortfall_reason:p.shortfall_reason??null,decision_status:p.decision_status,
     approval:{candidate_id:p.approval.candidate_id,approval_origin:p.approval.approval_origin,approved_at:p.approval.approved_at}
   });
@@ -123,6 +164,11 @@ const CoverDecision = (() => {
       if(report.checked[i].score!==null&&candidate.review.candidate_sha256!==await candidateFingerprint(candidate))
         throw Error("候选正文承诺或视觉证据已改变，须重新审读。");
     }
+    const issues=semanticIssues(p);
+    if(p.semantic_review?.board_sha256!==await boardFingerprint(p))issues.push("盲审回执对应的实际候选已经改变。");
+    report.semantic_issues=issues;
+    if(issues.length){report.ready=false;report.passed=[];report.recommended=null;
+      for(const row of report.checked){row.score=null;row.reasons.push(...issues);}}
     if(p.decision_status==="reviewed")return report;
     if(p.decision_status!=="approved"||!report.ready||!object(p.approval)||
        !report.passed.includes(p.approval.candidate_id)||!["user-web","user-skill"].includes(p.approval.approval_origin)||
@@ -145,7 +191,7 @@ const CoverDecision = (() => {
       throw Error("收到旧修订或同一修订的冲突回包。请使用当前任务的新修订。");
   }
   function chosen(p) { return p.candidates.find(row=>row.candidate_id===p.approval.candidate_id); }
-  return {format,surfaces,gates,weights,count,hash,fingerprint,candidateFingerprint,canonicalScope,assess,validate,approve,acceptRevision,chosen};
+  return {format,surfaces,gates,weights,count,hash,fingerprint,candidateFingerprint,boardFingerprint,canonicalScope,assess,validate,approve,acceptRevision,chosen};
 })();
 
 if(typeof module!=="undefined"&&module.exports)module.exports=CoverDecision;

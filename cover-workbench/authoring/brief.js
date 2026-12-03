@@ -194,13 +194,10 @@ function eligibleSources(){
 }
 function setProposals(){
   const meta=metaSnapshot();
-  const evidence=eligibleSources().find(f=>f.role==="证据材料"&&f.pointer.trim());
-  const plan=planTitleCandidates(meta,evidence);
-  state.stale=false;
-  state.proposals=plan.cards.slice(0,3);
-  showPlanSummary(meta,plan);
-  briefState.matched=matchKnowledge(meta);
-  drawMatches();selectProposal(0);
+  state.stale=false;state.proposals=[];
+  $("candidate-list").replaceChildren(make("p","本轮资料已整理。点击“导出 Skill 送审简报”，由 Skill 分析原文并返回经复审的三组主副标题。","help"));
+  $("plan-context").replaceChildren(make("p",meta.audience+" · "+meta.subject,"help"));
+  briefState.matched=matchKnowledge(meta);drawMatches();refreshA();
 }
 function drawProposals(){
   const list=$("candidate-list");list.replaceChildren();

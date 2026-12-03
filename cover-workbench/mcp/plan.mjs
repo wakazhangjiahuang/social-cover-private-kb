@@ -1,9 +1,4 @@
-import {runInNewContext} from "node:vm";
 import {readFileSync} from "node:fs";
-
-const data=JSON.parse(readFileSync(0,"utf8"));
-const source=new URL("../authoring/",import.meta.url);
-const logic=["decision-core.js","planning.js"].map(name=>readFileSync(new URL(name,source),"utf8")).join("\n");
-const {meta,evidence,marketing,decision}=data;
-const result=runInNewContext(logic+"\nplanTitleCandidates(meta,evidence);",{embedded:{marketing,decision},meta,evidence},{timeout:1000});
-process.stdout.write(JSON.stringify(result));
+const {meta,evidence}=JSON.parse(readFileSync(0,"utf8"));
+process.stdout.write(JSON.stringify({cards:[],assessment:"SOURCE_ANALYSIS_REQUIRED",
+  brief:meta,evidence,instruction:"按 title-workflow.md 分析原件，在模型上下文生成三案，独立盲审后返回 social-cover-decision/2。"}));

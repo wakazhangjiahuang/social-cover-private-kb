@@ -26,9 +26,16 @@ async function main() {
       {...entry,used_for:"客户决定、证据上限与负例",data:JSON.parse(file)}
     ]};
   }
-  if(!["stamp","validate","approve"].includes(command)||!filename)throw Error("用法：retrieve <domain> <platform> <surface> | stamp/validate <packet.json> | approve <packet.json> <candidate_id>");
+  if(!["stamp","deck","validate","approve"].includes(command)||!filename)throw Error("用法：retrieve <domain> <platform> <surface> | stamp/validate <packet.json> | approve <packet.json> <candidate_id>");
   const packet=JSON.parse(fs.readFileSync(filename,"utf8"));
   read("domains/"+packet.domain_id+".json");
+  if(command==="deck"){
+    return {task_id:packet.task_id,revision:packet.revision,
+      context_sha256:packet.context_sha256,board_sha256:await D.boardFingerprint(packet),
+      titles:packet.candidates.map(c=>({candidate_id:c.candidate_id,main:c.main,sub:c.sub}))
+        .map(c=>({c,key:Math.random()})).sort((a,b)=>a.key-b.key).map(x=>x.c),
+      instruction:"先复述实际所得与副标题增量，再单独打开原件核三关及成对答案差异。"};
+  }
   if(command==="stamp"){
     if(packet.decision_status!=="reviewed"||packet.approval)throw Error("只可为待审任务计算当前上下文哈希。");
     packet.knowledge_ref=ref;
@@ -37,6 +44,7 @@ async function main() {
       if(candidate.review)throw Error("请先计算待审上下文，再填写审读记录。");
       candidate.candidate_sha256=await D.candidateFingerprint(candidate);
     }
+    packet.board_sha256=await D.boardFingerprint(packet);
     return packet;
   }
   if(command==="approve")return D.approve(packet,id,"user-skill",ref);

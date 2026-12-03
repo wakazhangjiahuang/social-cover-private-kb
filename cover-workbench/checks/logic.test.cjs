@@ -31,4 +31,4 @@ test("Transfer uses current copy and locked state, rejects unknown catalog IDs",
  assert.throws(()=>logic.parse({...envelope,draft:{...state,assetId:"OTHER"}},lib));
 });
 
-require("../../execution/v2.1/qa/decision.test.cjs");
+require("../../execution/v2.1/qa/semantic-negative.test.cjs");
