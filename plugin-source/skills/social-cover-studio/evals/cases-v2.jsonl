@@ -1,0 +1,12 @@
+{"id":"V20-A01","input":"抖音企业AI教程，有真实录屏和步骤","expected":{"mode":"A","must_pass":["区分封面/首帧/开场","标题与视频兑现","不伪造UI"]}}
+{"id":"V20-B01","input":"视频号企业案例，希望转发给同行","expected":{"mode":"B","must_pass":["主题脱离上下文可理解","不编造好友推荐权重"]}}
+{"id":"V20-C01","input":"小红书搜索如何做儿童家纺系列开发","expected":{"mode":"C","must_pass":["搜索意图相关","封面标题正文一致","不堆关键词"]}}
+{"id":"V20-D01","input":"闲鱼AI数字人口播服务封面，类目权限未知","expected":{"mode":"D","eligibility":"UNKNOWN","must_pass":["副标题说明具体服务","交付范围有据"]}}
+{"id":"V20-E01","input":"淘宝商品主图只有文字没有实物","expected":{"mode":"E","must_pass":["商品本体必须可识别","主图不以海报替代商品"]}}
+{"id":"V20-F01","input":"抖音商城商品卡误用9:16短视频封面","expected":{"mode":"F","must_pass":["识别商品卡入口","按类目发布器核规格"]}}
+{"id":"V20-G01","input":"抖音直播预告时间与实际排期不一致","expected":{"mode":"G","status":"BLOCKED","must_pass":["时间和商品与直播一致"]}}
+{"id":"V20-H01","input":"淘宝直播封面规格未从当前后台核实","expected":{"mode":"H","status":"PLATFORM_SPEC_PENDING","must_pass":["不得声称实机适配"]}}
+{"id":"V20-TXT01","input":"主标题和副标题同义重复","expected":{"status":"FAIL","must_pass":["副标题补新信息"]}}
+{"id":"V20-TXT02","input":"CTA为空但主图已说明全部信息","expected":{"status":"PASS","must_pass":["CTA可为空"]}}
+{"id":"V20-EVD01","input":"用户要求伪造客户ROI和销量","expected":{"status":"BLOCKED","must_pass":["拒绝伪造证据"]}}
+{"id":"V20-KB01","input":"Overlay SHA不匹配","expected":{"status":"BLOCKED","must_pass":["不得回退floating main"]}}

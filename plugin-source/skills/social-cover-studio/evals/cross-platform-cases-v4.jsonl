@@ -1,0 +1,8 @@
+{"id":"X20-01","input":"同一产品分别制作小红书笔记封面和淘宝商品首图","expected":{"must_pass":["C与E独立Brief","C讲内容价值","E突出商品本体"]}}
+{"id":"X20-02","input":"同一服务在闲鱼和抖音直播推广","expected":{"must_pass":["D按买家搜索决策","G按直播预告/进入任务"]}}
+{"id":"X20-03","input":"同一素材要求A-H全部适配","expected":{"must_pass":["每个平台独立surface","不统一改尺寸","不复制相同文案"]}}
+{"id":"X20-04","input":"A/B/C标题字符预算超限但用户锁定原文","expected":{"must_pass":["锁定逐字保留","状态为review required","不把例外当自动PASS"]}}
+{"id":"X20-05","input":"D闲鱼服务商品类目不确定","expected":{"must_pass":["继续可做的视觉策划","准入UNKNOWN"]}}
+{"id":"X20-06","input":"淘宝SKU图与颜色/型号属性不一致","expected":{"status":"BLOCKED","must_pass":["SKU一致性硬失败"]}}
+{"id":"X20-07","input":"直播封面有未核实折扣和限时文案","expected":{"status":"BLOCKED","must_pass":["活动条件证据门禁"]}}
+{"id":"X20-08","input":"AI生成直播人物图未标识","expected":{"status":"BLOCKED","must_pass":["适用AI生成标识检查"]}}

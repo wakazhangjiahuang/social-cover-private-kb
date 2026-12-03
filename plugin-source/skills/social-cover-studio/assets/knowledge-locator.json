@@ -1,0 +1,54 @@
+{
+  "schema_version": "2.1.1",
+  "status": "active_cover_execution",
+  "repository": "wakazhangjiahuang/social-cover-private-kb",
+  "visibility": "public_user_approved",
+  "base_snapshot": {
+    "manifest_path": "manifest.json",
+    "manifest_ref": "45c1f613861e4b7abfc3acd690e5719a0b54f5dd",
+    "manifest_sha256": "bbb83c0c6d8b0e9740ab65ed0926c61b470f9c172a3b3bb1796aacb39a0a04a6",
+    "inventory_path": "inventory.json",
+    "inventory_sha256": "48f1babe9bc6eaf06757b62d19c75144152db8cf871c323dcd173c11d3ba0b13"
+  },
+  "overlay": {
+    "manifest_path": "v2.0/manifest-overlay.json",
+    "manifest_ref": "3c4629f9b314bccf9c382ab235d77fa7ee97db5d",
+    "manifest_sha256": "dcd9699e1e2004b14b6af687001b7f5a097ba82be40e980ca2387229e4e124e7",
+    "inventory_path": "v2.0/inventory-overlay.json",
+    "inventory_sha256": "3e7e73ed26b38cf8238e6cd49f9328c849e859d88c681209aa29f51cfe10dbfd"
+  },
+  "retrieval_policy": "Current execution first. Select track and actual surface. Then read only applicable pinned platform/visual dependencies.",
+  "fallback": "Use the packaged execution bytes when remote read is unavailable and checksums match. Report missing upstream sources. Never substitute floating main, history, or a mismatched overlay.",
+  "preservation_policy": {
+    "delete_existing": false,
+    "overwrite_original_sources": false,
+    "move_existing": false,
+    "historical_policy": "logical_archive_only"
+  },
+  "verification": {
+    "manifest_sha256": "dcd9699e1e2004b14b6af687001b7f5a097ba82be40e980ca2387229e4e124e7",
+    "inventory_sha256": "3e7e73ed26b38cf8238e6cd49f9328c849e859d88c681209aa29f51cfe10dbfd",
+    "base_manifest_sha256": "bbb83c0c6d8b0e9740ab65ed0926c61b470f9c172a3b3bb1796aacb39a0a04a6",
+    "base_inventory_sha256": "48f1babe9bc6eaf06757b62d19c75144152db8cf871c323dcd173c11d3ba0b13",
+    "verified_at": "2026-11-27"
+  },
+  "execution": {
+    "manifest_path": "execution/v2.1/manifest.json",
+    "manifest_ref": "6f164cf178c417c02a99680c3bde275e7fa8c474",
+    "manifest_sha256": "8e0e295e052638d7902adaee36fb27db4cdf59af20a0d21f9425603c75d4627a",
+    "bundled_manifest": "execution/manifest.json",
+    "contract": "social-cover-decision/2"
+  },
+  "legacy_platform_entrypoints": [
+    "v2.0/README.md",
+    "v2.0/platform-modes/A-H-platform-modes.md",
+    "v2.0/copy-architecture/four-level-copy-v2.md",
+    "v2.0/workflow/six-stage-pipeline-v2.md",
+    "v2.0/evidence/platform-algorithm-and-rules-register.md",
+    "v2.0/qa/qa-contract-v2.md"
+  ],
+  "entrypoints": [
+    "execution/v2.1/manifest.json",
+    "execution/v2.1/README.md"
+  ]
+}

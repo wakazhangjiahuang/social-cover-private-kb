@@ -1,0 +1,6 @@
+interface:
+  display_name: "多平台营销封面设计工作室"
+  short_description: "抖音、视频号、小红书、闲鱼、淘宝与直播封面"
+  default_prompt: "先识别平台模式 A–H 与本轮展示入口，再按对应适配器完成策略、四级文本、视觉生产和逐项 QA。"
+policy:
+  allow_implicit_invocation: true

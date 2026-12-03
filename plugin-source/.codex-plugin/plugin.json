@@ -1,0 +1,29 @@
+{
+  "interface": {
+    "capabilities": [],
+    "category": "Creativity",
+    "defaultPrompt": [
+      "A｜抖音短视频封面",
+      "B｜微信视频号封面",
+      "C｜小红书笔记封面",
+      "D｜闲鱼商品/服务首图",
+      "E｜淘宝/天猫商品主图与轮播",
+      "F｜抖音商城商品卡",
+      "G｜抖音电商直播",
+      "H｜淘宝直播"
+    ],
+    "developerName": "jiahuang zhang",
+    "displayName": "多平台营销封面设计工作室",
+    "longDescription": "一个 Skill，八个独立平台适配器，共用一套事实、证据、文本、视觉生产和 QA 内核。平台营销表达类型与注意力入口分层；四级文本包括主标题、副标题、按需补充文案和 CTA。不编造未公开的算法权重、流量阈值或效果保证。",
+    "shortDescription": "八平台封面策略、四级文本、视觉生产与 QA"
+  },
+  "name": "social-cover-studio",
+  "version": "2.1.1",
+  "description": "多平台营销封面系统：支持抖音、微信视频号、小红书、闲鱼、淘宝天猫、抖音商城、抖音直播和淘宝直播的封面策略、图像生产与可审计验收。",
+  "author": {
+    "name": "jiahuang zhang",
+    "email": "waka.samzhang@gmail.com"
+  },
+  "keywords": [],
+  "skills": "./skills"
+}

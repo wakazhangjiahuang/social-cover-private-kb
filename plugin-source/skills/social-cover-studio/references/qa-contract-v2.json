@@ -1,0 +1,14 @@
+{
+  "schema_version":"2.0.0","skill":"social-cover-studio","version":"2.0.0",
+  "platform_modes":["A_DOUYIN","B_WECHAT_CHANNELS","C_XIAOHONGSHU","D_XIANYU","E_TAOBAO_TMALL","F_DOUYIN_MALL","G_DOUYIN_LIVE","H_TAOBAO_LIVE"],
+  "hard_gates":[
+    {"id":"G1","name":"facts_value_rights","check":"商品/内容/服务身份、能力、价格、授权、案例和结果有来源；未知标 UNKNOWN/BLOCKED。"},
+    {"id":"G2","name":"platform_expression_copy","check":"platform+surface正确；主营销类型匹配；主副职责互补；support_copy必要；CTA可执行。"},
+    {"id":"G3","name":"visual_promise_platform_delivery","check":"画面与承诺一致；主体/缩略图可读；平台规格有来源；文件独立完整。"}
+  ],
+  "copy_fields":{"main_title":"required_unless_image_only","subtitle":"optional","support_copy":"array_optional","cta":"optional_null_default"},
+  "evidence_states":["ORIGINAL_VERIFIED","USER_REPORTED","SECONDARY_SUMMARY","INFERRED","SIMULATED","UNKNOWN","LOCKED_COPY","NEGATIVE_REGRESSION"],
+  "qa_states":["BLOCKED","EDITORIAL_READY","BLIND_TEST_PENDING","TESTED_CANDIDATE","PERFORMANCE_SUPPORTED"],
+  "forbidden_claims":["unpublished_algorithm_weights","fixed_exposure_pool","guaranteed_ctr","fake_sales","fake_reviews","fake_ui","fake_credentials","false_scarcity","unverified_price_or_discount"],
+  "non_destructive_kb_policy":{"delete_existing_assets":false,"overwrite_original_sources":false,"use_additive_overlay":true,"floating_main_fallback":false}
+}
