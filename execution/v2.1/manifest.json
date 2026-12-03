@@ -1,0 +1,148 @@
+{
+  "id": "SCS-EXEC-2.1.0",
+  "version": "2.1.0",
+  "contract": "social-cover-decision/1",
+  "entries": [
+    {
+      "asset_id": "SCS-DECISION-1",
+      "path": "decision.cjs",
+      "category": "contract",
+      "version": "2.1.0",
+      "sha256": "0cb5e075a2de897944df0c676b4ad48654eaba42f43e3306497dd9b864516a80",
+      "source_pointer": "decision.cjs",
+      "default_retrieval": true,
+      "visibility": "public",
+      "pages_projection": true
+    },
+    {
+      "asset_id": "SCS-CLI-1",
+      "path": "decision-cli.cjs",
+      "category": "tooling",
+      "version": "2.1.0",
+      "sha256": "cfe6c4da490b69d9beef2412f4a473c7945529a6d649d0a3f90c590091f5b742",
+      "source_pointer": "decision-cli.cjs",
+      "default_retrieval": true,
+      "visibility": "public",
+      "pages_projection": false
+    },
+    {
+      "asset_id": "SCS-WORKFLOW-21",
+      "path": "README.md",
+      "category": "execution",
+      "version": "2.1.0",
+      "sha256": "78304965c882b3a6bcc85f4df74883ab15f7fb856e5eb8a047927f39e95f8770",
+      "source_pointer": "README.md",
+      "default_retrieval": true,
+      "visibility": "public",
+      "pages_projection": false
+    },
+    {
+      "asset_id": "SCS-DOMAIN-commercial-illustration",
+      "path": "domains/commercial-illustration.json",
+      "category": "domain",
+      "version": "2.1.0",
+      "sha256": "0385391463324c4deba319304e4227946b57a3475d08bcbb4cacfbb360fee248",
+      "source_pointer": "domains/commercial-illustration.json",
+      "default_retrieval": true,
+      "visibility": "public",
+      "pages_projection": true
+    },
+    {
+      "asset_id": "SCS-DOMAIN-ai-video",
+      "path": "domains/ai-video.json",
+      "category": "domain",
+      "version": "2.1.0",
+      "sha256": "f05e76e0d4f4bef55c21fbd9e9b2f12cedd5ffa85bdd8038ca14eba4c5827862",
+      "source_pointer": "domains/ai-video.json",
+      "default_retrieval": true,
+      "visibility": "public",
+      "pages_projection": true
+    },
+    {
+      "asset_id": "SCS-DOMAIN-ai-product-development",
+      "path": "domains/ai-product-development.json",
+      "category": "domain",
+      "version": "2.1.0",
+      "sha256": "edaf2f38e1bd882ed930c12e4b05d0b14ad1b7dc18e5b28c2a0dacd03cffe7e4",
+      "source_pointer": "domains/ai-product-development.json",
+      "default_retrieval": true,
+      "visibility": "public",
+      "pages_projection": true
+    },
+    {
+      "asset_id": "SCS-DOMAIN-longshouqiao_starry_hot_spring",
+      "path": "domains/longshouqiao_starry_hot_spring.json",
+      "category": "domain",
+      "version": "2.1.0",
+      "sha256": "7f2b83e51e3c13057a2269e26c82690c58455dc282c0d35573cbbc18b9fdf2e5",
+      "source_pointer": "domains/longshouqiao_starry_hot_spring.json",
+      "default_retrieval": true,
+      "visibility": "public",
+      "pages_projection": true
+    },
+    {
+      "asset_id": "SCS-DOMAIN-general",
+      "path": "domains/general.json",
+      "category": "domain",
+      "version": "2.1.0",
+      "sha256": "2dcc1c03297a4549870bd8e35fcb6d5139ec452b84b6254561c58d417a131d23",
+      "source_pointer": "domains/general.json",
+      "default_retrieval": true,
+      "visibility": "public",
+      "pages_projection": true
+    }
+  ],
+  "inherits": {
+    "base": {
+      "manifest_path": "manifest.json",
+      "manifest_ref": "45c1f613861e4b7abfc3acd690e5719a0b54f5dd",
+      "manifest_sha256": "bbb83c0c6d8b0e9740ab65ed0926c61b470f9c172a3b3bb1796aacb39a0a04a6",
+      "inventory_path": "inventory.json",
+      "inventory_sha256": "48f1babe9bc6eaf06757b62d19c75144152db8cf871c323dcd173c11d3ba0b13"
+    },
+    "platform_and_four_level_copy": {
+      "manifest_path": "v2.0/manifest-overlay.json",
+      "manifest_ref": "3c4629f9b314bccf9c382ab235d77fa7ee97db5d",
+      "manifest_sha256": "dcd9699e1e2004b14b6af687001b7f5a097ba82be40e980ca2387229e4e124e7",
+      "inventory_path": "v2.0/inventory-overlay.json",
+      "inventory_sha256": "3e7e73ed26b38cf8238e6cd49f9328c849e859d88c681209aa29f51cfe10dbfd"
+    },
+    "copy_roles": {
+      "ref": "10cf0a17d9960ad14a385175b09cca689ab73a04",
+      "path": "cover-copy/cover-copy-v5.1.md",
+      "sha256": "d18bbcaa876ed7df496e913ed9e1f36c6370cee2bc235d54bfa26b920cb8e081"
+    }
+  },
+  "scopes": {
+    "current": [
+      "execution/v2.1/manifest.json",
+      "cover-copy/cover-copy-v5.1.md",
+      "v2.0/platform-modes",
+      "v2.0/copy-architecture"
+    ],
+    "inspiration_only": [
+      "titles/candidates.json",
+      "hooks/candidates.json",
+      "formulas/core-formulas.json",
+      "cover-workbench/data/marketing-title.json"
+    ],
+    "historical_only": [
+      "cover-copy/cover-copy-v4.md",
+      "cover-copy/cover-copy-v5.md",
+      "cover-copy/cover-copy-v6.md",
+      "workflow/knowledge.md",
+      "config/knowledge-locator.json"
+    ],
+    "approved_expression_only": [
+      "cover-copy/illustration-title-cases-v4.json",
+      "cover-copy/illustration-note-alignment-v1.json",
+      "cover-copy/hot-spring-positive-cases-v2.json"
+    ],
+    "visual_on_demand": [
+      "catalog",
+      "covers",
+      "styles"
+    ],
+    "restricted_sources": "User-authorized input only. Never bundled, indexed or used as evidence by public Pages."
+  }
+}

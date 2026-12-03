@@ -12,6 +12,7 @@ const legacyStylePrompt={
   A07:"现代品牌内容封面。主体靠下放置于暖色调的大幅构图内，保持原图信息不变。上方留出清晰浅色区域。"
 };
 const siteRoot=fileURLToPath(new URL("../../_cover_site/",import.meta.url));
+const execution=JSON.parse(readFileSync(resolve(siteRoot,"abc/knowledge/execution.json"),"utf8"));
 const styleCatalog=JSON.parse(readFileSync(resolve(siteRoot,"abc/styles.json"),"utf8"));
 const stylePrompt=Object.assign(Object.create(null),legacyStylePrompt,
   Object.fromEntries(styleCatalog.entries.map(style=>[style.id,
@@ -94,7 +95,7 @@ export function createWorkbenchServer({apiKey="",model="gpt-image-2.6-flare",qua
     }
     const pathname=req.url?.split("?")[0];
     if(req.method==="GET"&&pathname==="/abc/api/status"){
-      jsonResponse(res,200,{configured:Boolean(apiKey),model:apiKey?model:undefined,catalog:styleCatalog.fingerprint});return;
+      jsonResponse(res,200,{configured:Boolean(apiKey),model:apiKey?model:undefined,catalog:styleCatalog.fingerprint,executionRef:execution.ref});return;
     }
     if(req.method==="GET"){await servePage(pathname,res);return;}
     if(req.method!=="POST"||pathname!=="/abc/api/image"){jsonResponse(res,404,{error:"未找到此页面。"});return;}

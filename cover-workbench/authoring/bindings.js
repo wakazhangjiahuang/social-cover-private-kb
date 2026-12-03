@@ -45,6 +45,7 @@ $("zoom-edit").addEventListener("click",()=>{$("zoom-dialog").close();openCover(
 $("load-cover-example").addEventListener("click",addSample);
 $("use-approved").addEventListener("click",useApproved);
 for(const id of ["b-main","b-sub","b-platform"])$(id).addEventListener("input",updateBControls);
+$("decision-b-import").addEventListener("change",e=>void importDecisionFile(e));
 $("generate-cover").addEventListener("click",()=>generate(false));
 $("local-cover").addEventListener("click",()=>generate(true));
 $("load-editor-sample").addEventListener("click",ensureEditorSample);
@@ -53,7 +54,15 @@ $("result-grid").addEventListener("click",async event=>{
   const button=event.target.closest("button");if(!button)return;
   if(button.dataset.zoom)zoom(button.dataset.zoom);
   if(button.dataset.retry&&!state.busy&&state.api.configured){
-    const job=state.failed.get(button.dataset.retry);if(job)await runJobs([job]);
+    const job=state.failed.get(button.dataset.retry);
+    if(!job)return;
+    try{
+      await verifyProduction(job.basis);
+      if(formalCopyState(manualBasis())||!$("visual-check").checked||
+         state.basis.packet.approval.sha256!==job.basis.packet.approval.sha256)
+        throw Error("重试需恢复原确认任务并复核素材。");
+      await runJobs([job]);
+    }catch(error){say(error.message);}
   }
 });
 $("c-filters").addEventListener("input",drawCList);
@@ -76,13 +85,17 @@ $("fix-overlap").addEventListener("click",()=>{
 $("show-recipe").addEventListener("click",showRecipe);
 $("download-recipe").addEventListener("click",()=>download(json(recipePayload(true)),state.cover.resultId+"-v"+state.cover.coverNo+".json"));
 $("export-png").addEventListener("click",savePng);
+$("export-image-qa").addEventListener("click",()=>{
+  const qa=state.cover?.exportQA;
+  if(qa)download(json(qa),qa.file.replace(/\.png$/,"-qa.json"));
+});
 bindImageEditing();
 $("editor-media").addEventListener("click",event=>{
   const id=event.target.closest("[data-media-layer]")?.dataset.mediaLayer;
   if(id){state.layer=id;renderC();}
 });
 for(const style of [...configs,...legacyStyles])addStyleFilter(style);
-initBrief();prepareBrief();state.restore=restoreResults();
+initBrief();initExecution();prepareBrief();state.restore=restoreResults();
 show(location.hash==="#editor"?"c":"a",false);
 document.fonts.ready.then(()=>{
   if(state.tab==="b")drawBatch();

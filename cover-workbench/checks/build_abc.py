@@ -6,12 +6,13 @@ from pathlib import Path
 import re
 import os
 import shutil
+from runpy import run_path
 from subprocess import check_output, CalledProcessError, DEVNULL
 
 from PIL import Image
 
 
-FILES = ("prelude", "decision-core", "planning", "brief", "app", "renderer", "storage", "recipe", "library", "materials", "image-edit", "transport", "handoff", "bindings")
+FILES = ("prelude", "decision-core", "planning", "brief", "app", "renderer", "storage", "recipe", "library", "materials", "image-edit", "transport", "handoff", "execution", "bindings")
 PLACEMENT = {
     "top": "标题区留在上部，主体偏下。",
     "left": "标题区留在左侧，主体放在画面右侧。",
@@ -110,12 +111,15 @@ def build_authoring(root: Path, site: Path, styles: list, demo: dict):
     ) + "\n" + (source / "style.css").read_text(encoding="utf-8")
     (output / "style.css").write_text(css, encoding="utf-8")
     marketing, decision = decision_data(root)
+    execution = run_path(str(root / "execution/v2.1/build_manifest.py"))["project"]()
     data = {"demo": demo, "subject": "./sample.webp", "staticPages": True,
-            "marketing": marketing, "decision": decision, "knowledgeRef": asset_ref}
+            "marketing": marketing, "decision": decision, "knowledgeRef": asset_ref, "execution": execution}
     knowledge_dir = output / "knowledge"
     knowledge_dir.mkdir(exist_ok=True)
-    put_knowledge_page(knowledge_dir, marketing, decision)
+    put_knowledge_page(knowledge_dir, marketing, decision, execution)
+    (knowledge_dir / "execution.json").write_text(js_value(execution), encoding="utf-8")
     js = "\n".join([f"const embedded={js_value(data)};const sourceCatalog={js_value(catalog)};const styleMedia={js_value(media)};",
+                     (root / "execution/v2.1/decision.cjs").read_text(encoding="utf-8"),
                      *((source / (name + ".js")).read_text(encoding="utf-8") for name in FILES)])
     (output / "app.js").write_text(js, encoding="utf-8")
     (output / "styles.json").write_text(json.dumps(catalog,ensure_ascii=False),encoding="utf-8")
@@ -128,8 +132,11 @@ def build_authoring(root: Path, site: Path, styles: list, demo: dict):
     (output / "index.html").write_text(html, encoding="utf-8")
     print(f"A–C authoring: {len(styles)} styles from {asset_version}")
 
-def put_knowledge_page(out, marketing, decision):
+def put_knowledge_page(out, marketing, decision, execution):
     parts = ['<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>封面工作台知识与评分口径</title><link rel="stylesheet" href="../style.css"><main><p><a href="../">返回工作台</a></p><h1>知识与评分口径</h1><p>规则分用于同一任务内比较，发布效果需独立验证。依据、命中项和风险在各候选下展开。</p>']
+    parts.append(f'<h2>当前执行知识 {escape(execution["version"])}</h2><p>Manifest SHA-256 <code>{escape(execution["ref"])}</code> · <a href="./execution.json">公开规则索引</a></p>')
+    for row in execution["domains"]:
+        parts.append(f'<details><summary>{escape(row["label"])}</summary><p>{escape(row["decision"])}</p><p>{escape(row["evidence"])}</p><p>{escape(row["reject"])}</p></details>')
     parts.append(f'<p><a href="{escape(marketing["source"], quote=True)}">营销策略工作台 · 知演 V2.1 原索引</a></p>')
     for key,title in [("goals","业务目标"),("types","营销类型"),("strategies","策略方法"),("formats","内容形式"),("psych","受众分析")]:
         parts.append(f"<details><summary>{title}</summary>")

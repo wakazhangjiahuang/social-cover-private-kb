@@ -5,7 +5,13 @@ const route = {
   dy: ["抖音 · 推荐流","douyin","KB-08","首帧接住封面问题，再给出做法。"],
   dySearch:["抖音 · 搜索","douyin","KB-08","把对象和问题写成可检索的自然表达。"],
   wx: ["微信视频号 · 分享预览","wechat","KB-10","观众在转发卡片上也能看懂对象和使用场景。"],
-  wxFeed:["微信视频号 · 推荐","wechat","KB-10","标题给出可转述的专业判断或共同问题。"]
+  wxFeed:["微信视频号 · 推荐","wechat","KB-10","标题给出可转述的专业判断或共同问题。"],
+  dyProfile:["抖音 · 主页","douyin","KB-08","主页小图保留可扫读的主题身份。"],
+  dyShare:["抖音 · 分享","douyin","KB-08","让接收者看懂主题和对象。"],
+  wxFriends:["微信视频号 · 好友推荐","wechat","KB-10","标题便于向同伴转述。"],
+  wxProfile:["微信视频号 · 主页","wechat","KB-10","对陌生访客明确主题。"],
+  xhsProfile:["小红书 · 主页","xiaohongshu","KB-09","缩略图保留选题身份。"],
+  xhsShare:["小红书 · 分享","xiaohongshu","KB-09","转发预览能识别适用场景。"]
 };
 const stageRule={solution:"给可执行的比较条件。",ready:"给一步可以立即做的办法。"};
 const proof = {none:"未登记证据",draft:"流程稿 · 待验证",demo:"登记了可复现演示",case:"登记了可核案例",data:"登记了可核原始数据"};
@@ -15,6 +21,7 @@ const briefState={files:[],fileNo:0,matched:[],taskId:"",accounts:readAccounts()
 const flowStatus=()=>{
   state.stale=true;
   refreshA();
+  invalidateDecision();
 };
 function readAccounts(){
   try{const value=JSON.parse(localStorage.getItem("social-cover/accounts-v2")||"[]");if(Array.isArray(value))return value;}catch{}
@@ -102,6 +109,7 @@ function prepareBrief(){
   refreshA();
 }
 function example(){
+  invalidateDecision();
   brief.reset();
   for(const field of brief.elements)if(field.name&&Object.hasOwn(sample,field.name))field.value=sample[field.name];
   prepareBrief();
@@ -158,7 +166,10 @@ function matchKnowledge(meta){
     if(seen.has(id))return;
     seen.add(id);rows.push({id,title,note});
   }
+
   add(route[meta.route][2],route[meta.route][0],route[meta.route][3]);
+  const domain=execution.domains.find(d=>d.domain_id===$("decision-domain").value);
+  if(domain)add(domain.asset_id,domain.label,domain.decision+" 核对 "+domain.source_pointer+" · "+domain.sha256.slice(0,12));
   if(meta.awareness)add("KB-02/P03","用户认知阶段",stageRule[meta.awareness]);
   add("KB-03/01","主副标题的分工","主标题回答为什么点开，副标题补对象、方法、范围或证据。");
   add("KB-03/03","证据兑现","标注原件和兑现位置。流程稿写流程，结果声明需有原件和口径。");
@@ -186,7 +197,7 @@ function setProposals(){
   const evidence=eligibleSources().find(f=>f.role==="证据材料"&&f.pointer.trim());
   const plan=planTitleCandidates(meta,evidence);
   state.stale=false;
-  state.proposals=plan.cards;
+  state.proposals=plan.cards.slice(0,3);
   showPlanSummary(meta,plan);
   briefState.matched=matchKnowledge(meta);
   drawMatches();selectProposal(0);
@@ -197,7 +208,7 @@ function drawProposals(){
     const card=make("div","","proposal-card");
     const button=make("button","","candidate");button.type="button";button.dataset.index=index;
     button.setAttribute("aria-pressed",String(state.selected===index));
-    const summary=(index===0&&!item.risk?"优先建议 · ":"")+item.name+" · "+(item.risk?"待核":item.score+" / 100");
+    const summary=item.name+" · "+(item.risk?"有风险":"待审读");
     button.append(make("span",summary,"mechanism"),make("b",item.main),make("small",item.sub));
     card.append(button,scoreCard(item));
     list.append(card);
@@ -217,7 +228,7 @@ function refreshA(){
   $("candidate-note").textContent=ready&&state.stale?"简报或资料已修改，重新生成候选后可确认。":error||(altered?"当前文案已手动改动。候选评分保留原案，确认前请复核证据和利他价值。":selected?.note)||"填写受众、问题和内容价值后生成候选。也可以直接填写主副标题。";
   $("confirm-copy").disabled=(ready&&state.stale)||!$("draft-main").value.trim()||Boolean(error);
   $("export-title-handoff").disabled=$("confirm-copy").disabled;
-  $("copy-revision").textContent=state.confirmed?"已确认 v"+state.confirmed.rev+" · 可在 B 页恢复":"主副标题会同步到封面页";
+  $("copy-revision").textContent=state.confirmed?"已确认 v"+state.confirmed.rev+" · 在审读区管理":"规则草稿可用于版式检查";
 }
 function selectProposal(index){
   const row=state.proposals[index];
@@ -231,9 +242,10 @@ function confirm(){
   if((state.proposals.length&&state.stale)||!title)return;
   if(meta.accountSnapshot&&meta.accountSnapshot.platform!==meta.platform){say("目标账号与入口平台不一致。");return;}
   if(validateEvidence(meta,title,subtitle))return;
-  state.confirmed={rev:++state.rev,title,subtitle,meta,rule:selectedRule(title,subtitle),source:briefState.matched.length?"知演 V2.1 · "+briefState.matched.map(item=>item.id).join(" / "):"手填标题",
-    materials:briefState.files.map(({id,file,role,pointer})=>({id,name:file.name,role,pointer}))};
-  useApproved();show("b");
+  if(state.production&&state.production!=="draft"){say("当前为正式任务。回确认板修订，或在封面页明确开始一项草稿。");return;}
+  $("b-main").value=title;$("b-sub").value=subtitle;$("b-platform").value=meta.platform;
+  state.production="draft";state.basis={title,subtitle,meta,rule:selectedRule(title,subtitle),source:"标题策划草稿"};
+  show("b");
 }
 
 function selectedRule(title,subtitle){

@@ -2,7 +2,7 @@ const layers={main:"主标题",sub:"副标题",graphic:"画面图片",palette:"�
 const styleFor=id=>configs.find(style=>style.id===id)||findCustom(id)||legacyStyles.find(style=>style.id===id);
 const defaultStyles=["professional-clean","multi-layer-layout"];
 const state={
-  tab:"a",proposals:[],confirmed:null,rev:0,stale:false,selected:0,ratio:"3:4",cover:null,
+  tab:"a",proposals:[],confirmed:null,production:null,stale:false,selected:0,ratio:"3:4",cover:null,
   styles:new Set(defaultStyles),filter:"",asset:null,basis:null,boundaries:{c:false},
   layer:"main",results:[],history:new Map(),failed:new Map(),busy:false,outNo:0,zoomId:null,
   api:{configured:false,mode:"offline"}
@@ -30,28 +30,33 @@ function useApproved(){
   if(!approved)return;
   $("b-main").value=approved.title;$("b-sub").value=approved.subtitle;
   $("b-platform").value=approved.meta.platform||"";
-  state.basis=approved;
+  state.basis=approved;state.production=approved.packet.phase_mode;
   updateBControls();
 }
 function manualBasis(){
-  const title=$("b-main").value.trim(),subtitle=$("b-sub").value.trim(),platform=$("b-platform").value;
+  const title=$("b-main").value,subtitle=$("b-sub").value,platform=$("b-platform").value;
   const approved=state.basis;
-  const aligned=approved&&title===approved.title&&subtitle===approved.subtitle&&platform===approved.meta.platform;
+
   const context=approved?.meta?.platform===platform?approved.meta:null;
   const meta={...context,platform,subject:context?.subject||"",proof:context?.proof||"none",evidenceRefs:context?.evidenceRefs||[],accountSnapshot:context?.accountSnapshot||null};
-  return aligned?copy(approved):{title,subtitle,meta,source:"封面页录入",rev:null};
+  return {...approved,title,subtitle,meta,source:approved?.source||"封面页录入"};
 }
 function updateBControls(){
   const basis=manualBasis(),size=generationCount(),online=state.api.configured;
-  $("approved-badge").textContent=basis.rev?"文案 v"+basis.rev:"独立创作";
+  const formal=Boolean(state.production&&state.production!=="draft");
+  const failure=formal?formalCopyState(basis):"";
+  $("approved-badge").textContent=formal?(failure?"待重新确认":"锁稿 v"+basis.rev):"排版草稿";
   $("use-approved").hidden=!state.confirmed;
-  $("generate-cover").disabled=state.busy||workspaceMaterials.loading;
-  $("local-cover").disabled=state.busy;
+  $("approved-visual").textContent=formal&&basis.packet?CoverDecision.chosen(basis.packet).visual:"";
+  $("visual-attestation").hidden=!formal;
+  const needsProof=formal&&!$("visual-check").checked;
+  $("generate-cover").disabled=state.busy||workspaceMaterials.loading||Boolean(failure)||needsProof;
+  $("local-cover").disabled=state.busy||Boolean(failure)||needsProof;
   $("local-cover").hidden=!online;
-  $("generate-cover").textContent=state.busy?"正在生成…":(online?"用 GPT 生成":"生成排版草稿")+(size?" · "+size+" 张":"");
+  $("generate-cover").textContent=state.busy?"正在生成…":(online&&formal?"用 GPT 生成":formal?"生成确认版排版":"生成排版草稿")+(size?" · "+size+" 张":"");
   $("style-count").textContent="已选 "+state.styles.size;
   $("visual-notes").disabled=!online;
-  $("api-hint").textContent=state.api.mode==="mismatch"?"服务端风格库与界面不同步，目前可生成本地排版。":online?"GPT 接收原图、比例和画面要求。标题与副标题由工作台叠加。":"本地排版使用原图、风格配色和构图，支持精修和导出。配置服务后可用 GPT 生成新画面。";
+  $("api-hint").textContent=failure||(state.api.mode==="mismatch"?"服务端风格库与界面不同步，目前可生成本地排版。":online?"GPT 接收原图、比例和画面要求。标题与副标题由工作台叠加。":"本地排版使用原图、风格配色和构图，支持精修和导出。配置服务后可用 GPT 生成新画面。");
 }
 let currentStyle;
 function openStyle(id){
@@ -92,7 +97,7 @@ function historyFor(result){
 function remember(){
   const h=historyFor(state.cover);h.push(copy(state.cover));if(h.length>12)h.shift();
 }
-function markEdited(){state.cover.edited=true;$("editor-origin").textContent=resultLabel(state.cover);saveResult(state.cover,true);}
+function markEdited(){state.cover.edited=true;delete state.cover.exportQA;$("editor-proof").checked=false;$("editor-origin").textContent=resultLabel(state.cover);saveResult(state.cover,true);}
 function replaceResult(recipe){
   const index=state.results.findIndex(item=>item.resultId===recipe.resultId);
   if(index<0)return;
@@ -143,7 +148,8 @@ async function addSample(){
   $("load-cover-example").disabled=true;
   try{
     const asset=await makeSampleResults();
-    seedMaterial(asset);
+    if(state.production&&state.production!=="draft"){say("示例素材只用于草稿。");return;}
+    state.production="draft";seedMaterial(asset);
     if(!$("b-main").value.trim()){
       $("b-main").value=embedded.demo.main;$("b-sub").value=embedded.demo.sub;$("b-platform").value="xiaohongshu";
     }
@@ -201,7 +207,7 @@ function drawCList(){
 function openCover(id){
   const selected=state.results.find(item=>item.resultId===id);
   if(!selected)return;
-  state.cover=selected;state.layer="main";show("c");
+  state.cover=selected;state.layer="main";$("editor-proof").checked=false;show("c");
 }
 function zoom(id){
   const item=state.results.find(value=>value.resultId===id);

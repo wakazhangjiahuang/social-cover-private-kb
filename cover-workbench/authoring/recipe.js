@@ -36,6 +36,17 @@ async function importRecipe(event){
         ...Object.fromEntries(["product","goal","secondary","marketing","format","audience","method","nextAction","awareness"].map(key=>[key,cleanString(meta[key],90)])),evidenceRefs:Array.isArray(meta.evidenceRefs)?meta.evidenceRefs.filter(ref=>typeof ref==="string").slice(0,30):[],
         accountSnapshot:meta.accountSnapshot?{constraints:cleanString(meta.accountSnapshot.constraints,150)}:null},
       source:cleanString(approval.source,220)||"导入的配方"};
+    if(approval.packet){
+      const packet=approval.packet;
+      lookupPacket(packet);
+      await CoverDecision.validate(packet,execution.ref);
+      if(packet.decision_status!=="approved"||packet.phase_mode==="A")throw Error("配方缺少对应的封面生产凭证。");
+      const row=CoverDecision.chosen(packet);
+      if(row.main!==main.text||row.sub!==sub.text||browserPlatforms[packet.platform_mode]!==importedPlatform)
+        throw Error("配方文字或平台与封存记录不符。");
+      await storePacket(packet);
+      Object.assign(basis,{packet,rev:packet.revision,title:row.main,subtitle:row.sub});
+    }
     const [primary,...others]=materialData;
     const recipe=makeRecipe(styleFor(from.style)?from.style:defaultStyles[0],primary.asset,from.ratio,basis,{sampleArt:from.fullBleed===false});
     recipe.style=from.style;recipe.styleName=cleanString(from.styleName,36)||recipe.styleName;

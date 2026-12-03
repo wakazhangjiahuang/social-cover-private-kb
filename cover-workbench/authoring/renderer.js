@@ -112,7 +112,7 @@ function renderC(){
   for(const button of all("#layers button"))button.setAttribute("aria-pressed",String(button.dataset.layer===state.layer||(button.dataset.layer==="graphic"&&isMedia(state.layer))));
   renderInspector();paintC();
 }
-let repairedPosition=null;
+let repairedPosition=null, editorLayoutBlocked=false;
 function paintC(){
   const current=state.cover;
   const options={guides:state.boundaries.c,selected:state.layer};
@@ -131,7 +131,14 @@ function paintC(){
   const changed=current.layers.main.text!==current.approval.title||current.layers.sub.text!==current.approval.subtitle;
   const error=validateEvidence(current.approval.meta,current.layers.main.text,current.layers.sub.text);
   $("copy-variant").textContent=current.skillReview?current.skillReview.status+" · "+current.skillReview.note+(current.skillReview.suggested.main?" · 建议："+current.skillReview.suggested.main+" / "+current.skillReview.suggested.sub:""):error||(changed?"当前封面用了改写文案，请复核正文承诺。":"封面文字与确认版一致。");
-  $("export-png").disabled=!current.layers.main.text.trim()||Boolean(error);
+  const formal=Boolean(current.approval.packet);
+  editorLayoutBlocked=outside||overlap;
+  $("editor-evidence").hidden=!formal;
+  $("export-png").textContent=formal?"下载确认版 PNG":"下载草稿 PNG";
+  $("export-image-qa").hidden=!current.exportQA||Boolean(formal&&formalCopyState(current.approval));
+  const drift=formal&&formalCopyState({...current.approval,title:current.layers.main.text,subtitle:current.layers.sub.text});
+  if(drift)$("copy-variant").textContent=drift;
+  $("export-png").disabled=!current.layers.main.text.trim()||Boolean(formal?(drift||editorLayoutBlocked||!$("editor-proof").checked):error);
   $("undo-edit").disabled=!(historyFor(state.cover).length);
   $("canvas-c").classList.toggle("drag-ready",state.layer!=="palette");
 }
@@ -238,11 +245,37 @@ function recipePayload(full){
 function showRecipe(){
   $("recipe-display").textContent=JSON.stringify(recipePayload(false),null,2);$("recipe-dialog").showModal();
 }
-function savePng(){
-  const recipe=state.cover;
-  const off=make("canvas");paint(off,recipe);
-  off.toBlob(blob=>{if(blob)download(blob,recipe.resultId+"-v"+recipe.coverNo+".png");else say("PNG 导出失败，请重试。");},"image/png");
+async function savePng(){
+  const recipe=state.cover, packet=recipe.approval.packet;
+  try{
+    const titles={main:recipe.layers.main.text,sub:recipe.layers.sub.text};
+    if(packet){
+      await verifyProduction({...recipe.approval,title:titles.main,subtitle:titles.sub});
+      if(! $("editor-proof").checked||editorLayoutBlocked)throw Error("先通过画面证据与排版检查。");
+    }
+    const off=make("canvas");paint(off,recipe);
+    const blob=await new Promise(resolve=>off.toBlob(resolve,"image/png"));
+    if(!blob)throw Error("PNG 导出失败，请重试。");
+    const image=await createImageBitmap(blob);
+    const dims=[image.width,image.height];image.close();
+    if(dims[0]!==off.width||dims[1]!==off.height)throw Error("PNG 解码尺寸与配方不符。");
+    if(recipe!==state.cover||titles.main!==recipe.layers.main.text||titles.sub!==recipe.layers.sub.text||
+      packet&&(!$("editor-proof").checked||editorLayoutBlocked||formalCopyState(recipe.approval)))
+      throw Error("导出期间封面或确认记录已改变。");
+    const file=recipe.resultId+"-v"+recipe.coverNo+(packet?"":"-draft")+".png";
+    const hash=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",await blob.arrayBuffer())),
+      b=>b.toString(16).padStart(2,"0")).join("");
+    recipe.exportQA={file,format:"PNG",width:dims[0],height:dims[1],sha256:hash,copy:titles,
+      task_id:packet?.task_id??null,revision:packet?.revision??null,candidate_id:packet?.approval?.candidate_id??null,
+      knowledge_ref:execution.ref,approval_sha256:packet?.approval?.sha256??null,
+      platform_mode:packet?.platform_mode??null,surface:packet?.surface??null,
+      checks:{decoded:"PASS",locked_copy:packet?"PASS":"NOT_RUN",layout:editorLayoutBlocked?"PENDING":"PASS",
+        visual_review:packet?"USER_ATTESTED":"NOT_RUN",platform_preview:"NOT_RUN",performance:"NOT_RUN"}};
+    if(recipe.kindSource!=="sample")saveResult(recipe);
+    download(blob,file);paintC();
+  }catch(error){say(error.message);}
 }
+$("editor-proof").addEventListener("change",paintC);
 function mimeExtension(src){return src.startsWith("data:image/png")?"png":src.startsWith("data:image/webp")?"webp":"jpg";}
 function readImage(file){
   return new Promise((resolve,reject)=>{

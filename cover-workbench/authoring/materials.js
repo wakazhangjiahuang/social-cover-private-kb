@@ -13,6 +13,7 @@ function seedMaterial(asset){
 async function loadMaterials(files){
   if(workspaceMaterials.loading)return;
   workspaceMaterials.loading=true;updateBControls();
+  $("visual-check").checked=false;
   const original=workspaceMaterials.items.length;
   const failures=[];
   let total=workspaceMaterials.items.reduce((sum,item)=>sum+item.asset.image.length,0);
@@ -79,6 +80,7 @@ function bindMaterials(){
   $("clear-source").addEventListener("click",()=>{
     const index=workspaceMaterials.selected;
     if(index<0)return;
+    $("visual-check").checked=false;
     workspaceMaterials.items.splice(index,1);setMaterial(Math.min(index,workspaceMaterials.items.length-1));renderMaterials();updateBControls();
   });
   $("back-layer").addEventListener("click",()=>moveMaterial(-1));

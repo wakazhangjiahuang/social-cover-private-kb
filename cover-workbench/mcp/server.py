@@ -6,6 +6,7 @@ import re
 import subprocess
 import sys
 from typing import Literal
+from runpy import run_path
 
 from mcp.server.fastmcp import FastMCP
 
@@ -16,11 +17,16 @@ from build_abc import decision_data
 
 SYNC = json.loads((ROOT / "cover-workbench/data/sync.json").read_text(encoding="utf-8"))
 SERVER = FastMCP("social-cover-workbench", instructions=(
-    "Use cover_status to identify the snapshot. For A–C use cover_plan for the same editorial shortlist as the web client. "
+    "Use cover_status to identify the snapshot. For A–C use cover_plan for rule-assisted drafts and cover_execution_knowledge for current evidence rules. "
     "For A–H consult the pinned Skill locator. A shortlist is not a verified campaign outcome."
 ))
 Platform = Literal["A", "B", "C", "D", "E", "F", "G", "H"]
-Route = Literal["xhs", "xhsFeed", "dy", "dySearch", "wx", "wxFeed"]
+Route = Literal["xhs", "xhsFeed", "dy", "dySearch", "wx", "wxFeed",
+                "dyProfile", "dyShare", "wxFriends", "wxProfile", "xhsProfile", "xhsShare"]
+
+
+def execution_index():
+    return run_path(str(ROOT / "execution/v2.1/build_manifest.py"))["project"]()
 
 
 def verify(relative, digest):
@@ -44,8 +50,22 @@ def cover_status() -> dict:
     prefix = "https://github.com/" + locator["repository"]
     return {"homepage": SYNC["homepage"], "knowledge_ref": SYNC["source_ref"],
             "verified_index_files": len(SYNC["entries"]),
+            "execution_ref": execution_index()["ref"],
             "skill_locator": prefix + "/blob/" + SYNC["source_ref"] + "/" + SYNC["skill_locator"],
             "skill_base": locator["base_snapshot"], "skill_overlay": locator["overlay"]}
+
+
+@SERVER.tool()
+def cover_execution_knowledge(domain: str, platform: Platform, surface: str) -> dict:
+    """Return the selected execution track and version used by Skill and Pages."""
+    if domain not in {row["domain_id"] for row in execution_index()["domains"]}:
+        raise ValueError("Unknown execution track")
+    result = subprocess.run(["node", str(ROOT / "execution/v2.1/decision-cli.cjs"),
+                             "retrieve", domain, platform, surface],
+                            capture_output=True, text=True, timeout=10)
+    if result.returncode:
+        raise ValueError(result.stderr.strip())
+    return json.loads(result.stdout)
 
 
 @SERVER.tool()
@@ -97,7 +117,7 @@ def cover_plan(audience: str, subject: str, method: str, route: Route = "xhs",
                proof: Literal["none", "draft", "demo", "case", "data"] = "none",
                observable: str = "", evidence_id: str = "", evidence_pointer: str = "",
                next_action: str = "") -> dict:
-    """Rank the same A–C cover-title candidates as the web app and return the rule reasons."""
+    """Return A–C rule-assisted drafts. Send actual copy and evidence to editorial review before approval."""
     values = (audience, subject, method)
     if any(not field.strip() for field in values) or any(len(field) > maximum for field, maximum in zip(values, (80, 38, 70))):
         raise ValueError("audience, subject and method are required and must fit the brief field lengths")
@@ -121,12 +141,24 @@ def cover_plan(audience: str, subject: str, method: str, route: Route = "xhs",
     payload = {"meta": meta, "evidence": evidence, "marketing": catalog, "decision": decision}
     process = subprocess.run(["node", str(Path(__file__).with_name("plan.mjs"))],
                              input=json.dumps(payload), capture_output=True, text=True, check=True, timeout=10)
-    return json.loads(process.stdout) | {"knowledge_ref": SYNC["source_ref"], "assessment": "EDITORIAL_RULES_ONLY"}
+    result = json.loads(process.stdout)
+    cards = [{key:value for key,value in row.items() if key not in {"score","scores"}} for row in result["cards"][:3]]
+    return result | {"cards": cards, "knowledge_ref": execution_index()["ref"], "assessment": "DRAFT_REVIEW_PENDING"}
 
 
 @SERVER.tool()
 def cover_review_request(packet: dict) -> dict:
     """Validate a browser review packet and prepare a version-bound Skill text review."""
+    if packet.get("format") == "social-cover-decision/1":
+        knowledge = cover_execution_knowledge(packet.get("domain_id"), packet.get("platform_mode"), packet.get("surface"))
+        if packet.get("decision_status") != "draft" or packet.get("knowledge_ref") != knowledge["knowledge_ref"]:
+            raise ValueError("Expected a draft with the current execution reference")
+        task = packet.get("task")
+        if not isinstance(task, dict) or not all(isinstance(task.get(key), str) and task[key].strip()
+                                             for key in ("audience","decision","topic")):
+            raise ValueError("Missing audience, decision or topic")
+        return {"packet": packet, "knowledge": knowledge, "source_status": "REVIEW_PENDING",
+                "instruction": "按当前原件审读，保留本任务 ID、修订、平台、入口和客户任务。返回同一合同内的待确认板。"}
     if packet.get("format") != "social-cover-workbench-review/1" or packet.get("direction") != "request":
         raise ValueError("Expected a current workbench Skill review request")
     task, titles = packet.get("task"), packet.get("copy")

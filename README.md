@@ -1,12 +1,11 @@
-# 自媒体封面资产库 · 基础资产 v1.4.0 / 当前执行层 V2.0
+# 自媒体封面资产库 · 基础资产 v1.4.0 / 当前执行层 2.1.0
 
 [打开 A–C 封面工作台](https://wakazhangjiahuang.github.io/social-cover-private-kb/abc/) · [原工作台和资产库](https://wakazhangjiahuang.github.io/social-cover-private-kb/#library) · [维护说明](cover-workbench/README.md) · [Skill 交接](cover-workbench/bridge/README.md) · [下载与本机 MCP](cover-workbench/mcp/README.md)
 
 
-> 当前 Skill 执行入口：`config/knowledge-locator-v2.0.json`。它固定引用基础资产快照与 V2.0 增量 Overlay；平台模式为 A–H。根目录 `manifest.json` 和 `config/knowledge-locator.json` 仅代表保留的基础快照，不应单独视为完整的当前平台路由。
+> 当前执行入口为 [封面执行与交接 2.1.0](execution/v2.1/README.md) 和 [执行 Manifest](execution/v2.1/manifest.json)。Skill 与网页共用四赛道规则、标题审读、确认凭证和漂移检查。V2.0 继续提供 A–H 平台适配和四级文字规则，基础快照继续提供原始视觉资产。
 
-
-机器读取从根 `manifest.json` 开始；固定提交与哈希见 `config/knowledge-locator.json`。默认只读执行索引与选中记录，不扫描整个仓库。\`inventory.json\` 是完整文件校验清单，不是创作知识索引。
+固定索引按平台、展示位与赛道加载。根目录 `inventory.json` 用于基础资产校验，旧执行入口用于追溯。
 
 | 层 | 数量 | 唯一内容入口 |
 |---|---:|---|
@@ -23,7 +22,7 @@
 
 [下载当前 GitHub 项目 ZIP](https://github.com/wakazhangjiahuang/social-cover-private-kb/archive/refs/heads/main.zip) · [本机启动与 MCP 安装](cover-workbench/mcp/README.md) · [知识同步校验清单](cover-workbench/data/sync.json)
 
-新版 A–C 与本机 MCP 共用封面索引、营销知识和标题判断逻辑。Skill 的 A–H 固定知识入口及旧版图文交接可继续使用。新版 A–C 使用单独的文本送审流程。
+新版 A–C 与本机 MCP 共用封面索引、营销知识和标题判断逻辑。Skill 的 A–H 与 A–C 网页使用新版决策交接。旧版文本包和图文配方仍可打开用于回看或草稿。
 
 ## 检索
 
@@ -48,14 +47,14 @@ node --test tools/tests/core.test.mjs
 
 根 `START.html` 保留64款图集；上传的V5离线工作台原件保存在 `workbench/START.html`，供参考查看，不是在线服务。两份HTML及渲染源码不进入默认知识检索。 `src/`与`fonts/`用于可选重建；不自动安装应用或部署服务。
 
-## 当前封面文案规则｜V5.1（2026-11-24）
+## 文案专项规则｜V5.1（2026-11-24）
 
 封面主副标题采用独立执行标准：
 - 当前规则：`cover-copy/cover-copy-v5.1.md`，以最新交付的V5.1 Word指导书为准。
 - 主标题默认≤12个可见字素簇，副标题≤18个可见字素簇；英文、数字、空格、标点和Emoji均计入，换行不计。
 - 新创作/重大重写内部比较三种实质不同的入口；简单润色和锁定文案不强制重跑。
 - 以共同任务、观看回报、证据、主副表达契约和内容兑现为核心；执行G1–G7门禁。
-- 评分仅用于定位短板，不作为候选排名或发布放行；编辑、盲读、平台预览和真实效果分开记录。
+- 文案先过硬门，再做同轮编辑比较。放行检查、盲读、平台预览和真实效果分别留证。
 - V6/V5/V4保留为历史参考。15组插画标题、四张温泉认可参考和18篇正文对照不自动构成事实或效果证明。
 - 不重建现有视觉系统：17类结构、18套风格、64套构图、三平台资产和检索流程保持不变。
 

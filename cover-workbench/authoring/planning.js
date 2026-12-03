@@ -81,7 +81,7 @@ function showPlanSummary(meta,plan){
     ["理解",meta.audience+" · "+(meta.product||"产品或内容未填写")+" · "+meta.subject],
     ["分析",plan.goal[1]+(plan.extra?" / 辅助 "+plan.extra[1]:"")+" · "+(plan.type?.[1]||"营销类型未指定")+" · "+(plan.format?.[1]||"内容形式未指定")],
     ["策划",plan.canProve?"已满足证据型候选的最低录入条件。":"证据型方案待核，优先给问题、条件或步骤。"],
-    ["选评",plan.cards[0]?.risk?"当前暂无可确认方案。":"首选「"+plan.cards[0]?.name+"」。规则分用于同轮比较，点击表现需要发布后验证。"]
+    ["候选","下列候选为构思草稿。录入正文和证据，审读通过后再确认。"]
   ];
   for(const [stage,value] of facts){const line=make("p");line.append(make("strong",stage+" · "),document.createTextNode(value));box.append(line);}
   if(plan.type)box.append(make("p",plan.type[0]+" · "+plan.type[3],"help"));
@@ -89,10 +89,8 @@ function showPlanSummary(meta,plan){
 }
 function scoreCard(row){
   const details=make("details","","score-details");
-  details.append(make("summary","为什么这样评分"));
-  for(const [label,value,max,note] of row.scores){
-    const line=make("p");line.append(make("strong",label+" "+value+"/"+max+" · "),document.createTextNode(note));details.append(line);
-  }
+  details.append(make("summary","构思依据"));
+  details.append(make("p",row.note,"help"));
   for(const item of [
     (row.strategy?row.strategy[0]+" "+row.strategy[1]+" · "+row.strategy[3]:null),
     (row.formula?"公式 "+row.formula.name+" · "+row.formula.required_condition:null),
